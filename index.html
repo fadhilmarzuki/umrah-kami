@@ -276,13 +276,13 @@ body.light .doa .rm{color:#8a6d12}
     <svg viewBox="0 0 200 200" id="ring"></svg>
     <div class="ringc"><div class="big" id="cNum">0</div><div class="of">daripada 7</div><div class="dir" id="cDir"></div></div>
   </div>
-  <button class="tap" id="cTap" onclick="tapCount()">Selesai pusingan 1</button>
+  <div class="hint" id="cHint"></div>
+  <div id="cDoa"></div>
+  <button class="tap" id="cTap" style="margin-top:14px" onclick="tapCount()">Selesai pusingan 1</button>
   <div class="btns" style="margin-top:10px">
     <button class="btn" onclick="undoCount()">↶ Batal 1</button>
     <button class="btn" onclick="resetCount()">↺ Set semula</button>
   </div>
-  <div class="hint" id="cHint"></div>
-  <div id="cDoa"></div>
   <div class="card"><h3 style="font-size:15px">Log masa</h3><div class="log" id="cLog"></div></div>
 </section>
 
@@ -570,7 +570,7 @@ function renderKira(){
   $("#cLog").innerHTML=c.log.length?c.log.map((t,i)=>`<div><span>${m==="tawaf"?"Pusingan":"Perjalanan"} ${i+1}</span><span>${fmtT(t)}${i>0?` · ${Math.round((t-c.log[i-1])/60000)} min`:""}</span></div>`).join(""):`<div class="empty" style="padding:6px">Belum bermula</div>`;
 }
 let lastTap=0;
-function tapCount(){const c=S.counters[S.mode];if(c.n>=7)return;const now=Date.now();if(now-lastTap<3000){toast("Tekan sekali sahaja setiap pusingan");return}lastTap=now;c.n++;c.log.push(now);save();vib(c.n>=7?[120,80,120,80,240]:60);if(c.n>=7)toast(S.mode==="tawaf"?"Tawaf selesai! Alhamdulillah":"Sa'ie selesai! Alhamdulillah",3000);renderKira()}
+function tapCount(){const c=S.counters[S.mode];if(c.n>=7)return;const now=Date.now();if(now-lastTap<3000){toast("Tekan sekali sahaja setiap pusingan");return}lastTap=now;c.n++;c.log.push(now);save();vib(c.n>=7?[120,80,120,80,240]:60);toast(c.n>=7?(S.mode==="tawaf"?"Tawaf selesai! Alhamdulillah":"Sa'ie selesai! Alhamdulillah"):(S.mode==="tawaf"?`Pusingan ${c.n} selesai ✓`:`Perjalanan ${c.n} selesai ✓`),c.n>=7?3000:2000);renderKira();window.scrollTo({top:0,behavior:"smooth"})}
 function undoCount(){const c=S.counters[S.mode];if(!c.n)return;c.n--;c.log.pop();save();vib(30);lastTap=0;renderKira();toast("Dibatalkan 1")}
 function resetCount(){if(!confirm(`Set semula kiraan ${S.mode==="tawaf"?"tawaf":"sa'ie"}?`))return;S.counters[S.mode]={n:0,log:[]};save();lastTap=0;renderKira()}
 
