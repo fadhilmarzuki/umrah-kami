@@ -159,6 +159,13 @@ body.light .doa .rm{color:#8a6d12}
 .ck.on span{text-decoration:line-through;color:var(--mut)}
 .ck .x{background:none;border:0;color:var(--mut);font-size:18px}
 
+/* Apps */
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;text-align:center;line-height:1.2;position:relative}
+.app .ai{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+.app:active{transform:scale(.95)}
+.app .del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:13px;display:none}
+.apps.edit .app .del{display:block}
 /* Menu grid */
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu .tile{min-height:110px;font-size:15px}
@@ -247,6 +254,8 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile lost" onclick="openLost()"><span class="ic">🆘</span>Saya Sesat</button>
     <button class="tile sos" onclick="openSOS()"><span class="ic">🚨</span>SOS</button>
   </div>
+  <div class="row" style="margin:22px 4px 4px"><h2 class="sec grow" style="margin:0">Apps Penting</h2><a href="#" onclick="go('apps');return false" style="font-size:14px;font-weight:700">Urus →</a></div>
+  <div class="apps" id="hApps" style="margin-top:8px"></div>
   <h2 class="sec">Pasangan</h2>
   <div class="card" id="hPartner"></div>
 </section>
@@ -290,11 +299,12 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
     <button class="tile" onclick="go('pasangan')"><span class="ic">💑</span>Kami Berdua</button>
+    <button class="tile" onclick="go('apps')"><span class="ic">📲</span>Apps Penting</button>
     <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.1 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -311,6 +321,9 @@ body.light .doa .rm{color:#8a6d12}
 
 <!-- ============ PARTNER ============ -->
 <section class="page" id="p-pasangan"><div id="partnerBox"></div></section>
+
+<!-- ============ APPS ============ -->
+<section class="page" id="p-apps"><div id="appsBox"></div></section>
 
 <!-- ============ EMERGENCY ============ -->
 <section class="page" id="p-kecemasan"><div id="emergBox"></div></section>
@@ -384,13 +397,23 @@ const CHECK=[
 {id:"hari",t:"☀️ Setiap Hari (boleh set semula)",daily:true,i:["Kad hotel dalam dompet","Telefon bercas penuh + powerbank","Botol air","Beg kasut","Ubat & pelitup muka","Pintu masuk & titik pertemuan disimpan dalam app","Beritahu pasangan ke mana hendak pergi"]}
 ];
 
+const APPS_DEF=[
+{id:"nusuk",n:"Nusuk",ic:"🕋",c:"#0f766e",pkg:"com.moh.nusukapp"},
+{id:"gmaps",n:"Google Maps",ic:"🗺️",c:"#1a73e8",pkg:"com.google.android.apps.maps"},
+{id:"wa",n:"WhatsApp",ic:"💬",c:"#25d366",pkg:"com.whatsapp"},
+{id:"wise",n:"Wise",ic:"💳",c:"#2f5711",pkg:"com.transferwise.android"},
+{id:"careem",n:"Careem",ic:"🚕",c:"#16a34a",pkg:"com.careem.acma"},
+{id:"uber",n:"Uber",ic:"🚗",c:"#111111",pkg:"com.ubercab"},
+{id:"translate",n:"Translate",ic:"🔤",c:"#4285f4",pkg:"com.google.android.apps.translate"},
+{id:"qiblat",n:"myQiblat",ic:"🧭",c:"#b45309",url:"https://fadhilmarzuki.github.io/myQiblat/"}
+];
 const PTYPE={hotel:{n:"Hotel",ic:"🏨"},pintu:{n:"Pintu Masjid",ic:"🚪"},temu:{n:"Titik Pertemuan",ic:"📍"},lain:{n:"Lain-lain",ic:"⭐"}};
 const PCAT=["Hotel","Pintu","Pertemuan","Dokumen","Lain-lain"];
 const TYPE2CAT={hotel:"Hotel",pintu:"Pintu",temu:"Pertemuan",lain:"Lain-lain"};
 
 /* ===================== STATE ===================== */
 const LS="umrahkami_v1";
-const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
+const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
@@ -426,12 +449,12 @@ function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geo
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
-const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Kami Berdua","Keselamatan pasangan"],kecemasan:["Kecemasan","Nombor penting"],tetapan:["Tetapan","Maklumat diri & app"]};
-const NAVOF={semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Kami Berdua","Keselamatan pasangan"],kecemasan:["Kecemasan","Nombor penting"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
+const NAVOF={apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
 window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
-function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,tetapan:renderSettings}[p]||(()=>{}))()}
+function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
 
@@ -452,6 +475,7 @@ function renderHome(){
   const nx=STEPS.find(x=>!S.steps[x.id]);
   $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
   $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon pasangan &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
+  $("#hApps").innerHTML=S.apps.slice(0,8).map(appTile).join("");
   $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">💑</div><div class="grow"><b>${esc(s.partnerName||"Pasangan")}</b><div class="mut">${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div><div class="mut" style="margin-top:8px">🔜 Lokasi langsung dalam app — Fasa 2.</div>`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan pasangan</a></div>`;
 }
 
@@ -633,6 +657,42 @@ function renderPartner(){
 }
 async function quickMsg(i){let tx=QMSG[i];if($("#qLoc").checked)tx+=`\n📍 ${await locText()}`;shareText(tx,true)}
 
+/* ===================== APPS ===================== */
+let appsEdit=false;
+function appTile(a,i,edit){return `<button class="app" onclick="${edit?"":`launchApp('${a.id}')`}"><span class="ai" style="background:${esc(a.c||"#334155")}">${esc(a.ic||"📱")}</span>${esc(a.n)}${edit?`<span class="del" onclick="event.stopPropagation();delApp('${a.id}')">✕</span>`:""}</button>`}
+function launchApp(id){
+  const a=S.apps.find(x=>x.id===id);if(!a)return;
+  if(a.url){window.open(a.url,"_blank");return}
+  const store="https://play.google.com/store/apps/details?id="+a.pkg;
+  // Android: buka app jika dipasang; jika tidak, terus ke Play Store
+  location.href=`intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${a.pkg};S.browser_fallback_url=${encodeURIComponent(store)};end`;
+}
+function renderApps(){
+  $("#appsBox").innerHTML=`
+  <div class="card mut" style="font-size:14px;margin-top:8px">Tekan untuk membuka app. Jika app belum dipasang, Play Store akan dibuka untuk memasangnya.</div>
+  <div class="apps ${appsEdit?"edit":""}">${S.apps.map((a,i)=>appTile(a,i,appsEdit)).join("")}</div>
+  <div class="btns" style="margin-top:14px"><button class="btn pri" onclick="addApp()">➕ Tambah app</button><button class="btn" onclick="appsEdit=!appsEdit;renderApps()">${appsEdit?"✓ Siap":"✏️ Susun / padam"}</button></div>
+  ${appsEdit?`<div class="card"><h3 style="font-size:15px">Susunan (8 teratas dipaparkan di Utama)</h3>${S.apps.map((a,i)=>`<div class="ck"><span>${esc(a.ic)} ${esc(a.n)}</span><button class="btn sm" onclick="moveApp(${i},-1)" ${i?"":"disabled"}>▲</button><button class="btn sm" onclick="moveApp(${i},1)" ${i<S.apps.length-1?"":"disabled"}>▼</button></div>`).join("")}<button class="btn sm" style="margin-top:10px" onclick="if(confirm('Kembalikan senarai app asal?')){S.apps=structuredClone(APPS_DEF);save();renderApps()}">↺ Kembalikan senarai asal</button></div>`:""}
+  <div class="card mut" style="font-size:13px">💡 <b>Cara dapatkan ID app:</b> buka app di Play Store → Kongsi → salin pautan. ID ialah teks selepas <code>id=</code>, contohnya <code>com.moh.nusukapp</code>. Anda juga boleh tampal pautan Play Store penuh, atau alamat laman web (https://…).</div>`;
+}
+function addApp(){
+  openModal(`${mhead("Tambah app")}
+  <label class="f">Nama</label><input class="i" id="aN" placeholder="cth: Kereta api Haramain">
+  <label class="f">Ikon (emoji)</label><input class="i" id="aI" value="📱" maxlength="4">
+  <label class="f">ID app Android / pautan Play Store / alamat laman web</label><input class="i" id="aP" placeholder="com.contoh.app  atau  https://…">
+  <label class="f">Warna</label><input class="i" type="color" id="aC" value="#334155" style="height:48px;padding:4px">
+  <button class="btn pri blk" style="margin-top:14px" onclick="saveApp()">💾 Simpan</button>`);
+}
+function saveApp(){
+  const n=$("#aN").value.trim(),v=$("#aP").value.trim();if(!n||!v){toast("Isi nama dan ID/pautan");return}
+  const a={id:"a_"+uid(),n,ic:$("#aI").value.trim()||"📱",c:$("#aC").value};
+  const m=v.match(/[?&]id=([\w.]+)/);
+  if(m)a.pkg=m[1];else if(/^https?:\/\//i.test(v))a.url=v;else if(/^[\w]+(\.[\w]+)+$/.test(v))a.pkg=v;else{toast("ID/pautan tidak sah");return}
+  S.apps.push(a);save();history.back();renderApps();toast("App ditambah ✓");
+}
+function delApp(id){if(!confirm("Buang app ini daripada senarai?"))return;S.apps=S.apps.filter(x=>x.id!==id);save();renderApps()}
+function moveApp(i,d){const j=i+d;if(j<0||j>=S.apps.length)return;[S.apps[i],S.apps[j]]=[S.apps[j],S.apps[i]];save();renderApps()}
+
 /* ===================== EMERGENCY ===================== */
 function renderEmerg(){
   const s=S.settings;
@@ -664,7 +724,7 @@ function renderSettings(){
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.0 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.1 · Fasa 1</div>`;
 }
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
