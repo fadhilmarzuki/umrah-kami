@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Umrah Kami</title>
+<meta name="theme-color" content="#0f3d2e">
+<meta name="description" content="Teman umrah: senarai semak, bacaan, kiraan tawaf & sa'ie, lokasi penting dan keselamatan pasangan.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#0f3d2e; --g2:#165a43; --gold:#d4af37; --gold2:#f0d47a;
+  --bg:#0b1512; --card:#13221d; --card2:#1a2e27; --tx:#eef3ef; --mut:#9fb3aa; --line:#24392f;
+  --red:#e5484d; --blue:#3b82f6; --ok:#22c55e;
+  --ar:30px; --r:18px;
+  --nav:72px;
+}
+body.light{ --bg:#f5f2ea; --card:#ffffff; --card2:#f0ece0; --tx:#13221d; --mut:#5d6f66; --line:#e2dccb; }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:17px;line-height:1.5;min-height:100vh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold)}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+
+/* Splash */
+#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 38%,#1d6b50 0%,#0f3d2e 45%,#08261c 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;transition:opacity .6s ease, visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash svg{width:150px;height:150px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(212,175,55,.35))}
+#splash h1{font-size:34px;margin:18px 0 4px;letter-spacing:.5px;font-weight:800}
+#splash h1 span{color:var(--gold)}
+#splash .sar{font-family:'Amiri',serif;font-size:30px;color:var(--gold2);margin:8px 0 2px;direction:rtl;opacity:0;animation:fadeUp .9s .5s forwards}
+#splash .srm{font-size:15px;opacity:0;color:#d8e6df;animation:fadeUp .9s .9s forwards}
+#splash .sdoa{margin-top:26px;font-size:14px;color:#b9cfc5;opacity:0;animation:fadeUp .9s 1.4s forwards}
+#splash .bar{width:120px;height:3px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:28px;overflow:hidden}
+#splash .bar i{display:block;height:100%;width:0;background:var(--gold);animation:load 2.8s linear forwards}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes load{to{width:100%}}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--g) 0%,var(--g) 85%,rgba(15,61,46,.0) 100%);padding:calc(env(safe-area-inset-top) + 10px) 0 14px;color:#fff}
+header .wrap{display:flex;align-items:center;gap:10px}
+header img{width:36px;height:36px;border-radius:10px}
+header h1{font-size:20px;margin:0;font-weight:800;flex:1}
+header h1 small{display:block;font-size:12px;font-weight:600;color:var(--gold2);letter-spacing:.3px}
+.hbtn{background:rgba(255,255,255,.12);border:0;border-radius:12px;padding:8px 12px;color:#fff;font-weight:700;font-size:14px}
+.sosmini{background:var(--red)}
+
+/* Nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:flex;height:var(--nav);padding:0 4px}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
+nav button svg{width:26px;height:26px}
+nav button.on{color:var(--gold)}
+
+/* Generic */
+section.page{display:none;padding-top:6px;animation:fadeUp .25s}
+section.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:18px}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 16px;font-weight:700;background:var(--card2);color:var(--tx);min-height:48px;text-decoration:none;font-size:16px}
+.btn.pri{background:var(--gold);color:#1a1405}
+.btn.grn{background:var(--g2);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn.wa{background:#25d366;color:#06301a}
+.btn.blk{width:100%}
+.btn.sm{min-height:38px;padding:8px 12px;font-size:14px;border-radius:11px}
+.btn:active{transform:scale(.97)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{flex:1}
+h2.sec{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin:22px 4px 4px}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 4px}
+input.i,select.i,textarea.i{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+textarea.i{min-height:80px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--card2);color:var(--mut)}
+.pill.g{background:rgba(34,197,94,.15);color:var(--ok)}
+.pill.y{background:rgba(212,175,55,.18);color:var(--gold)}
+.pill.r{background:rgba(229,72,77,.18);color:var(--red)}
+
+/* Home */
+.hero{background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;border-radius:22px;padding:18px;margin:8px 0 12px;position:relative;overflow:hidden}
+.hero:after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(212,175,55,.12)}
+.hero .greet{font-size:14px;color:var(--gold2);font-weight:700}
+.hero .nm{font-size:22px;font-weight:800;margin:2px 0 10px}
+.prog{height:10px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .4s}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13px;text-align:center;min-height:96px;justify-content:center}
+.tile .ic{font-size:28px;line-height:1}
+.tile.sos{background:var(--red);color:#fff;border-color:var(--red)}
+.tile.lost{background:#7c2d12;color:#fff;border-color:#7c2d12}
+.tile:active{transform:scale(.96)}
+
+/* Guide */
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;overflow:hidden}
+.step summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.step summary::-webkit-details-marker{display:none}
+.step .no{width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold);flex:none}
+.step.done .no{background:var(--ok);color:#fff}
+.step .st{flex:1}
+.step .st b{display:block;font-size:17px}
+.step .st span{font-size:13px;color:var(--mut)}
+.step .body{padding:0 16px 16px}
+.step ul{padding-left:20px;margin:6px 0}
+.step li{margin:4px 0}
+.doa{background:var(--card2);border-radius:14px;padding:14px;margin:10px 0;border-left:4px solid var(--gold)}
+.doa .dt{font-size:13px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+.doa .ar{font-family:'Amiri',serif;font-size:var(--ar);line-height:2;direction:rtl;text-align:right;margin:8px 0;color:var(--tx)}
+.doa .rm{font-style:italic;font-size:15px;color:var(--gold2)}
+body.light .doa .rm{color:#8a6d12}
+.doa .mk{font-size:15px;margin-top:6px}
+.doa .src{font-size:12px;color:var(--mut);margin-top:6px}
+.search{position:sticky;top:70px;z-index:5;background:var(--bg);padding:6px 0}
+
+/* Counter */
+.seg{display:flex;background:var(--card);border-radius:16px;padding:5px;border:1px solid var(--line);margin:8px 0}
+.seg button{flex:1;border:0;background:none;padding:12px;border-radius:12px;font-weight:800;font-size:16px;color:var(--mut)}
+.seg button.on{background:var(--gold);color:#1a1405}
+.ringwrap{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:10px auto}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ringc .big{font-size:84px;font-weight:800;line-height:1}
+.ringc .of{font-size:16px;color:var(--mut);font-weight:700}
+.ringc .dir{font-size:15px;font-weight:800;color:var(--gold);margin-top:6px}
+.tap{width:100%;min-height:96px;border-radius:24px;border:0;background:linear-gradient(135deg,var(--gold),#b8921f);color:#1a1405;font-size:22px;font-weight:800;box-shadow:0 8px 24px rgba(212,175,55,.3)}
+.tap:active{transform:scale(.97)}
+.tap:disabled{opacity:.45}
+.hint{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;font-size:16px}
+.hint b{color:var(--gold)}
+.log{font-size:13px;color:var(--mut)}
+.log div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:4px 0}
+
+/* Places */
+.place{display:flex;gap:12px;align-items:center}
+.place .th{width:64px;height:64px;border-radius:12px;background:var(--card2) center/cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px}
+.place .pi{flex:1;min-width:0}
+.place .pi b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place .pi span{font-size:13px;color:var(--mut)}
+.place .acts{display:flex;gap:6px;margin-top:10px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.photos .ph{aspect-ratio:1;border-radius:10px;background:var(--card2) center/cover;position:relative}
+.photos .ph button{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);border:0;color:#fff;border-radius:50%;width:26px;height:26px;font-size:14px}
+.gps{padding:10px 12px;border-radius:12px;background:var(--card2);font-size:14px;margin-top:6px}
+
+/* Checklist */
+.ck{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck input{width:26px;height:26px;accent-color:var(--gold);flex:none}
+.ck span{flex:1}
+.ck.on span{text-decoration:line-through;color:var(--mut)}
+.ck .x{background:none;border:0;color:var(--mut);font-size:18px}
+
+/* Menu grid */
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu .tile{min-height:110px;font-size:15px}
+
+/* Modal */
+#modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s}
+#modal.full .sheet{max-height:100vh;height:100vh;border-radius:0}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mh h3{flex:1;margin:0;font-size:20px}
+.xbtn{background:var(--card2);border:0;border-radius:50%;width:40px;height:40px;font-size:20px}
+
+/* Navigator */
+.navbox{text-align:center;padding:10px 0}
+.arrow{width:220px;height:220px;margin:10px auto;transition:transform .25s ease-out}
+.dist{font-size:56px;font-weight:800;line-height:1}
+.dist small{font-size:22px;color:var(--mut)}
+
+/* Lost card */
+.lost{background:#fff;color:#111;border-radius:18px;padding:18px;text-align:center}
+.lost .lar{font-family:'Amiri',serif;font-size:28px;direction:rtl;line-height:1.8}
+.lost .len{font-size:16px;margin:6px 0 14px;color:#333}
+.lost .hotel{border-top:2px dashed #ccc;padding-top:12px;margin-top:8px}
+.lost .hotel .har{font-family:'Amiri',serif;font-size:34px;font-weight:700;direction:rtl}
+.lost .big{font-size:22px;font-weight:800}
+
+/* Photo viewer */
+.viewer img{width:100%;border-radius:12px}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 24px);transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;transition:.25s;z-index:200;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;color:var(--mut);padding:18px 6px}
+.ftr{text-align:center;color:var(--mut);font-size:12px;margin:26px 0 10px}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH ============ -->
+<div id="splash">
+  <svg viewBox="0 0 512 512" aria-hidden="true">
+    <ellipse cx="256" cy="402" rx="150" ry="20" fill="#d4af37" opacity=".35"/>
+    <polygon points="256,120 390,175 256,230 122,175" fill="#303030"/>
+    <polygon points="122,175 256,230 256,400 122,345" fill="#0e0e0e"/>
+    <polygon points="256,230 390,175 390,345 256,400" fill="#1e1e1e"/>
+    <polygon points="122,205 256,260 256,284 122,229" fill="#d4af37"/>
+    <polygon points="256,260 390,205 390,229 256,284" fill="#d4af37"/>
+    <polygon points="300,302 334,288 334,338 300,352" fill="#d4af37"/>
+  </svg>
+  <h1>Umrah <span>Kami</span></h1>
+  <div class="sar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div>
+  <div class="srm">Labbaik Allāhumma labbaik</div>
+  <div class="sdoa">Semoga umrah kita mabrurah, dipermudahkan &amp; diterima</div>
+  <div class="bar"><i></i></div>
+</div>
+
+<header>
+  <div class="wrap">
+    <img src="icon-192.png" alt="">
+    <h1 id="htitle">Umrah Kami<small id="hsub">Teman ibadah kita</small></h1>
+    <button class="hbtn sosmini" onclick="openSOS()">SOS</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ HOME ============ -->
+<section class="page on" id="p-home">
+  <div class="hero">
+    <div class="greet" id="hGreet">Assalamualaikum</div>
+    <div class="nm" id="hName">Selamat datang</div>
+    <div class="row" style="justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Kemajuan umrah</span><b id="hProgTx">0/8</b></div>
+    <div class="prog"><i id="hProg" style="width:0"></i></div>
+    <div style="margin-top:12px;font-size:15px" id="hNext"></div>
+  </div>
+  <div id="hSetup"></div>
+  <div class="tiles">
+    <button class="tile" onclick="quickPlace('hotel')"><span class="ic">🏨</span>Ke Hotel</button>
+    <button class="tile" onclick="quickPlace('pintu')"><span class="ic">🚪</span>Pintu Masjid</button>
+    <button class="tile" onclick="quickPlace('temu')"><span class="ic">📍</span>Titik Temu</button>
+    <button class="tile" onclick="go('kira');setMode('tawaf')"><span class="ic">🕋</span>Kira Tawaf</button>
+    <button class="tile" onclick="go('kira');setMode('saie')"><span class="ic">🚶</span>Kira Sa'ie</button>
+    <button class="tile" onclick="newPlace('temu',true)"><span class="ic">➕</span>Simpan Lokasi</button>
+    <button class="tile" onclick="shareMyLoc()"><span class="ic">📤</span>Kongsi Lokasi</button>
+    <button class="tile lost" onclick="openLost()"><span class="ic">🆘</span>Saya Sesat</button>
+    <button class="tile sos" onclick="openSOS()"><span class="ic">🚨</span>SOS</button>
+  </div>
+  <h2 class="sec">Pasangan</h2>
+  <div class="card" id="hPartner"></div>
+</section>
+
+<!-- ============ GUIDE ============ -->
+<section class="page" id="p-guide">
+  <div class="search"><input class="i" id="gq" placeholder="🔍  Cari bacaan / langkah… (cth: zamzam)" oninput="filterGuide()"></div>
+  <div id="guideSteps"></div>
+  <h2 class="sec">Rujukan</h2>
+  <div id="guideRef"></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" onclick="resetSteps()">↺ Set semula kemajuan umrah</button></div>
+</section>
+
+<!-- ============ COUNTER ============ -->
+<section class="page" id="p-kira">
+  <div class="seg"><button id="mTawaf" onclick="setMode('tawaf')">🕋 Tawaf</button><button id="mSaie" onclick="setMode('saie')">🚶 Sa'ie</button></div>
+  <div class="ringwrap">
+    <svg viewBox="0 0 200 200" id="ring"></svg>
+    <div class="ringc"><div class="big" id="cNum">0</div><div class="of">daripada 7</div><div class="dir" id="cDir"></div></div>
+  </div>
+  <button class="tap" id="cTap" onclick="tapCount()">Selesai pusingan 1</button>
+  <div class="btns" style="margin-top:10px">
+    <button class="btn" onclick="undoCount()">↶ Batal 1</button>
+    <button class="btn" onclick="resetCount()">↺ Set semula</button>
+  </div>
+  <div class="hint" id="cHint"></div>
+  <div id="cDoa"></div>
+  <div class="card"><h3 style="font-size:15px">Log masa</h3><div class="log" id="cLog"></div></div>
+</section>
+
+<!-- ============ PLACES ============ -->
+<section class="page" id="p-lokasi">
+  <button class="btn pri blk" style="margin-top:8px" onclick="newPlace('temu',true)">📍 Simpan lokasi saya sekarang</button>
+  <div id="placeList"></div>
+  <div class="card mut" style="font-size:14px">💡 <b>Tip:</b> GPS kurang tepat di dalam masjid &amp; bangunan. Simpan pin di kawasan terbuka (dataran), dan sentiasa ambil <b>gambar papan nombor pintu</b> serta mercu tanda berdekatan.</div>
+</section>
+
+<!-- ============ MORE (menu) ============ -->
+<section class="page" id="p-lagi">
+  <div class="menu" style="margin-top:8px">
+    <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
+    <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
+    <button class="tile" onclick="go('pasangan')"><span class="ic">💑</span>Kami Berdua</button>
+    <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
+    <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
+    <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
+  </div>
+  <div class="ftr">Umrah Kami v1.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="page" id="p-semak"><div id="checkList"></div></section>
+
+<!-- ============ GALLERY ============ -->
+<section class="page" id="p-galeri">
+  <div class="btns" style="margin-top:8px">
+    <button class="btn pri" onclick="addGalleryPhoto(true)">📷 Kamera</button>
+    <button class="btn" onclick="addGalleryPhoto(false)">🖼️ Dari galeri</button>
+  </div>
+  <div id="galList"></div>
+</section>
+
+<!-- ============ PARTNER ============ -->
+<section class="page" id="p-pasangan"><div id="partnerBox"></div></section>
+
+<!-- ============ EMERGENCY ============ -->
+<section class="page" id="p-kecemasan"><div id="emergBox"></div></section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="page" id="p-tetapan"><div id="setBox"></div></section>
+
+</main>
+
+<nav><div class="wrap">
+  <button data-p="home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Utama</button>
+  <button data-p="guide" onclick="go('guide')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Panduan</button>
+  <button data-p="kira" onclick="go('kira')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Kira</button>
+  <button data-p="lokasi" onclick="go('lokasi')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Lokasi</button>
+  <button data-p="lagi" onclick="go('lagi')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Lagi</button>
+</div></nav>
+
+<div id="modal" onclick="if(event.target===this)history.back()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" hidden>
+<input type="file" id="fImp" accept="application/json,.json" hidden>
+
+<script>
+/* ===================== DATA ===================== */
+const D={
+niat:{t:"Lafaz niat umrah",ar:"نَوَيْتُ الْعُمْرَةَ وَأَحْرَمْتُ بِهَا لِلّٰهِ تَعَالَى",rm:"Nawaitul ‘umrata wa aḥramtu bihā lillāhi ta‘ālā",mk:"Sahaja aku berniat umrah dan berihram dengannya kerana Allah Taala."},
+niat2:{t:"Atau lafaz ringkas",ar:"لَبَّيْكَ اللّٰهُمَّ عُمْرَةً",rm:"Labbaika Allāhumma ‘umratan",mk:"Aku sahut panggilan-Mu ya Allah untuk mengerjakan umrah."},
+talbiah:{t:"Talbiah",ar:"لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيْكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيْكَ لَكَ",rm:"Labbaika Allāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni‘mata laka wal-mulk, lā syarīka lak",mk:"Aku sahut panggilan-Mu ya Allah, aku sahut panggilan-Mu. Aku sahut panggilan-Mu, tiada sekutu bagi-Mu, aku sahut panggilan-Mu. Sesungguhnya segala puji, nikmat dan kerajaan adalah milik-Mu. Tiada sekutu bagi-Mu.",src:"Lelaki menguatkan suara, wanita memperlahankan. Dibaca berulang-ulang hingga mula tawaf."},
+masuk:{t:"Doa masuk masjid (kaki kanan)",ar:"بِسْمِ اللّٰهِ وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُوْلِ اللّٰهِ، اللّٰهُمَّ افْتَحْ لِيْ أَبْوَابَ رَحْمَتِكَ",rm:"Bismillāh, waṣ-ṣalātu was-salāmu ‘alā Rasūlillāh. Allāhummaftaḥ lī abwāba raḥmatik",mk:"Dengan nama Allah, selawat dan salam ke atas Rasulullah. Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu."},
+keluar:{t:"Doa keluar masjid (kaki kiri)",ar:"بِسْمِ اللّٰهِ وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُوْلِ اللّٰهِ، اللّٰهُمَّ إِنِّيْ أَسْأَلُكَ مِنْ فَضْلِكَ",rm:"Bismillāh, waṣ-ṣalātu was-salāmu ‘alā Rasūlillāh. Allāhumma innī as’aluka min faḍlik",mk:"Dengan nama Allah, selawat dan salam ke atas Rasulullah. Ya Allah, aku memohon kurniaan-Mu."},
+kaabah:{t:"Ketika pertama kali melihat Kaabah",ar:"اللّٰهُمَّ زِدْ هٰذَا الْبَيْتَ تَشْرِيْفًا وَتَعْظِيْمًا وَتَكْرِيْمًا وَمَهَابَةً",rm:"Allāhumma zid hādhal-baita tasyrīfan wa ta‘ẓīman wa takrīman wa mahābah",mk:"Ya Allah, tambahkanlah kemuliaan, keagungan, kehormatan dan kehebatan Baitullah ini.",src:"Doa yang lazim diamalkan. Saat pertama melihat Kaabah — berdoalah apa sahaja hajat, dalam bahasa sendiri pun boleh."},
+istilam:{t:"Setiap kali di garisan Hajar Aswad",ar:"بِسْمِ اللّٰهِ وَاللّٰهُ أَكْبَرُ",rm:"Bismillāhi wallāhu akbar",mk:"Dengan nama Allah, Allah Maha Besar.",src:"Hadap Hajar Aswad, angkat tangan kanan (isyarat), kemudian kucup tangan. Tidak perlu berasak untuk mencium Hajar Aswad."},
+rabbana:{t:"Antara Rukun Yamani dan Hajar Aswad",ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",rm:"Rabbanā ātinā fid-dunyā ḥasanah, wa fil-ākhirati ḥasanah, wa qinā ‘adhāban-nār",mk:"Wahai Tuhan kami, kurniakanlah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami daripada azab neraka.",src:"Al-Baqarah 2:201"},
+maqam:{t:"Menuju Maqam Ibrahim",ar:"وَاتَّخِذُوْا مِنْ مَقَامِ إِبْرَاهِيْمَ مُصَلًّى",rm:"Wattakhidhū min maqāmi Ibrāhīma muṣallā",mk:"Dan jadikanlah Maqam Ibrahim itu tempat solat.",src:"Al-Baqarah 2:125"},
+zamzam:{t:"Ketika minum air zamzam",ar:"اللّٰهُمَّ إِنِّيْ أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا وَاسِعًا، وَشِفَاءً مِنْ كُلِّ دَاءٍ",rm:"Allāhumma innī as’aluka ‘ilman nāfi‘an, wa rizqan wāsi‘an, wa syifā’an min kulli dā’",mk:"Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas dan penyembuhan daripada segala penyakit.",src:"Diriwayatkan daripada Ibn Abbas r.a. Minum menghadap kiblat dengan niat hajat."},
+safa:{t:"Menghampiri Safa (permulaan sa'ie sahaja)",ar:"إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللّٰهِ، أَبْدَأُ بِمَا بَدَأَ اللّٰهُ بِهِ",rm:"Innaṣ-ṣafā wal-marwata min sya‘ā’irillāh. Abda’u bimā bada’allāhu bih",mk:"Sesungguhnya Safa dan Marwah adalah antara syiar Allah. Aku mulakan dengan apa yang Allah mulakan.",src:"Al-Baqarah 2:158"},
+zikirsafa:{t:"Di atas Safa & Marwah (hadap Kaabah)",ar:"اللّٰهُ أَكْبَرُ، اللّٰهُ أَكْبَرُ، اللّٰهُ أَكْبَرُ. لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلٰى كُلِّ شَيْءٍ قَدِيْرٌ. لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",rm:"Allāhu akbar (3x). Lā ilāha illallāhu waḥdahu lā syarīka lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘alā kulli syai’in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa‘dah, wa naṣara ‘abdah, wa hazamal-aḥzāba waḥdah",mk:"Allah Maha Besar. Tiada tuhan melainkan Allah Yang Esa, tiada sekutu bagi-Nya; bagi-Nya kerajaan dan pujian, dan Dia Maha Berkuasa atas segala sesuatu. Tiada tuhan melainkan Allah Yang Esa, yang menunaikan janji-Nya, menolong hamba-Nya dan mengalahkan tentera bersekutu dengan sendiri-Nya.",src:"HR Muslim (hadis Jabir r.a.). Kemudian berdoalah apa sahaja hajat."},
+hijau:{t:"Di antara dua lampu hijau",ar:"رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ",rm:"Rabbighfir warḥam, innaka antal-a‘azzul-akram",mk:"Wahai Tuhanku, ampunilah dan rahmatilah. Sesungguhnya Engkau Maha Perkasa lagi Maha Pemurah.",src:"Athar Ibn Mas'ud & Ibn Umar r.a. Lelaki berlari-lari anak; wanita berjalan biasa."},
+kenderaan:{t:"Doa naik kenderaan",ar:"سُبْحَانَ الَّذِيْ سَخَّرَ لَنَا هٰذَا وَمَا كُنَّا لَهُ مُقْرِنِيْنَ، وَإِنَّا إِلٰى رَبِّنَا لَمُنْقَلِبُوْنَ",rm:"Subḥānalladhī sakhkhara lanā hādhā wa mā kunnā lahu muqrinīn, wa innā ilā rabbinā lamunqalibūn",mk:"Maha Suci Tuhan yang telah menundukkan kenderaan ini untuk kami, sedangkan kami tidak mampu menguasainya. Dan sesungguhnya kepada Tuhan kamilah kami akan kembali.",src:"Az-Zukhruf 43:13–14"},
+salamnabi:{t:"Salam di makam Rasulullah ﷺ",ar:"اَلسَّلَامُ عَلَيْكَ يَا رَسُوْلَ اللّٰهِ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ",rm:"Assalāmu ‘alaika yā Rasūlallāh wa raḥmatullāhi wa barakātuh",mk:"Salam sejahtera ke atasmu wahai Rasulullah, serta rahmat Allah dan keberkatan-Nya."},
+salamsahabat:{t:"Salam kepada Abu Bakar & Umar r.a.",ar:"اَلسَّلَامُ عَلَيْكَ يَا أَبَا بَكْرٍ، اَلسَّلَامُ عَلَيْكَ يَا عُمَرُ",rm:"Assalāmu ‘alaika yā Abā Bakr. Assalāmu ‘alaika yā ‘Umar",mk:"Salam sejahtera ke atasmu wahai Abu Bakar. Salam sejahtera ke atasmu wahai Umar."},
+kubur:{t:"Ziarah kubur (Baqi', Uhud)",ar:"اَلسَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِيْنَ وَالْمُسْلِمِيْنَ، وَإِنَّا إِنْ شَاءَ اللّٰهُ بِكُمْ لَلَاحِقُوْنَ، نَسْأَلُ اللّٰهَ لَنَا وَلَكُمُ الْعَافِيَةَ",rm:"Assalāmu ‘alaikum ahlad-diyāri minal-mu’minīna wal-muslimīn, wa innā in syā’allāhu bikum lalāḥiqūn, nas’alullāha lanā wa lakumul-‘āfiyah",mk:"Salam sejahtera ke atas kamu wahai penghuni kubur daripada kalangan mukminin dan muslimin. Kami insya-Allah akan menyusuli kamu. Kami memohon kepada Allah keselamatan untuk kami dan kamu.",src:"HR Muslim"}
+};
+
+const STEPS=[
+{id:"siap",t:"Persediaan Ihram",s:"Sebelum sampai miqat",n:["Mandi sunat ihram; potong kuku, rambut & bulu <b>sebelum</b> berniat.","Lelaki: dua helai kain ihram tidak berjahit, kepala terbuka, sandal yang menampakkan buku lali & jari.","Wanita: pakaian menutup aurat; muka & tapak tangan terbuka (tiada purdah/sarung tangan).","Wangian pada badan sebelum niat dibenarkan (bukan pada kain ihram).","Jika terbang terus ke Jeddah: pakai ihram di Malaysia/sebelum naik pesawat."],d:[]},
+{id:"niat",t:"Niat & Talbiah",s:"Di miqat — Qarnul Manazil/Yalamlam (dalam pesawat) atau Bir Ali",n:["Berniat apabila sampai/hampir miqat — anak kapal biasanya membuat pengumuman.","Solat sunat ihram 2 rakaat jika berpeluang (cth: di Masjid Bir Ali).","Larangan ihram bermula sebaik sahaja berniat — rujuk <b>Larangan Ihram</b> di bawah."],d:["niat","niat2","talbiah"]},
+{id:"masuk",t:"Masuk Masjidil Haram",s:"Kaki kanan dahulu",n:["Simpan nombor pintu masuk (tab <b>Lokasi</b>) & ambil gambar papan pintu.","Tetapkan titik pertemuan dengan pasangan <b>sebelum</b> mula tawaf.","Pastikan berwuduk."],d:["masuk","kaabah"]},
+{id:"tawaf",t:"Tawaf 7 Pusingan",s:"Mula & tamat di garisan Hajar Aswad",n:["Syarat: suci daripada hadas & najis, tutup aurat, Kaabah di sebelah kiri, di luar Hijir Ismail, 7 pusingan lengkap.","Lelaki: buka bahu kanan (<i>idtiba'</i>) sepanjang tawaf; berjalan cepat langkah pendek (<i>ramal</i>) pada 3 pusingan pertama jika tidak sesak.","Berhenti talbiah apabila mula tawaf.","Doa setiap pusingan <b>tidak wajib dihafal</b> — berzikir, berselawat, baca al-Quran atau berdoa dalam bahasa sendiri.","Jika wuduk terbatal kerana bersentuhan dalam kesesakan, ramai ulama membenarkan bertaklid mazhab lain — rujuk mutawwif.","Gunakan tab <b>Kira</b> untuk mengira pusingan."],d:["istilam","rabbana"]},
+{id:"solat",t:"Solat Sunat Tawaf",s:"2 rakaat di belakang Maqam Ibrahim",n:["Lelaki tutup semula bahu kanan.","Solat di belakang Maqam Ibrahim jika mampu; jika sesak, di mana-mana bahagian masjid.","Rakaat 1: al-Fatihah + al-Kafirun. Rakaat 2: al-Fatihah + al-Ikhlas.","Kemudian berdoa (Multazam ialah tempat mustajab jika dapat menghampirinya)."],d:["maqam"]},
+{id:"zamzam",t:"Minum Air Zamzam",s:"Sebelum ke Safa",n:["Minum sepuas-puasnya dengan niat hajat.","Kemudian ke Bukit Safa untuk sa'ie (ikut papan tanda 'Safa')."],d:["zamzam"]},
+{id:"saie",t:"Sa'ie 7 Kali",s:"Mula di Safa, tamat di Marwah",n:["Safa → Marwah dikira 1; Marwah → Safa dikira 2; dan seterusnya. Kali ke-7 tamat di Marwah.","Di atas Safa & Marwah: hadap Kaabah, angkat tangan berdoa (bukan isyarat takbir solat).","Lelaki berlari-lari anak di antara dua lampu hijau.","Wuduk tidak disyaratkan tetapi sunat. Boleh berehat jika letih.","Gunakan tab <b>Kira</b> (mod Sa'ie) — arah dipaparkan setiap perjalanan."],d:["safa","zikirsafa","hijau"]},
+{id:"tahallul",t:"Bercukur / Bergunting",s:"Tahallul — umrah selesai",n:["Lelaki: bercukur lebih afdal; sekurang-kurangnya 3 helai rambut.","Wanita: gunting hujung rambut sekadar seruas jari.","Semua larangan ihram terangkat. <b>Alhamdulillah — umrah selesai!</b> 🤲"],d:[]}
+];
+
+const REFS=[
+{t:"Larangan Ihram",s:"Bermula selepas niat hingga bercukur",html:`<b>Lelaki:</b><ul><li>Memakai pakaian berjahit yang menyarung badan (baju, seluar, seluar dalam).</li><li>Menutup kepala dengan sesuatu yang melekat (kopiah, topi).</li><li>Kasut yang menutup buku lali &amp; jari kaki.</li></ul><b>Wanita:</b><ul><li>Menutup muka (purdah/niqab) dan memakai sarung tangan.</li></ul><b>Semua:</b><ul><li>Memakai wangian pada badan/pakaian (termasuk sabun, losyen, tisu basah berwangi).</li><li>Memotong/mencabut rambut &amp; bulu; memotong kuku.</li><li>Meminyakkan rambut/janggut.</li><li>Memburu/membunuh binatang buruan darat; memotong pokok di Tanah Haram.</li><li>Akad nikah; bersetubuh dan bermesra dengan syahwat.</li></ul><div class="mut">✔️ Dibenarkan: tali pinggang ihram, jam, cermin mata, beg, payung, mandi tanpa sabun berwangi.</div>`},
+{t:"Madinah",s:"Masjid Nabawi, Raudhah, Quba', Baqi', Uhud",html:`<ul><li>Masuk Masjid Nabawi dengan kaki kanan &amp; doa masuk masjid; solat tahiyatul masjid.</li><li><b>Raudhah</b> — mesti tempah slot dalam aplikasi <b>Nusuk</b>. Hadir ikut masa yang diberi.</li><li>Ziarah makam Rasulullah ﷺ: berjalan perlahan, beri salam, jangan berasak atau meninggikan suara.</li><li><b>Masjid Quba'</b> — berwuduk dari hotel, solat 2 rakaat: pahala seperti umrah (HR Ibn Majah).</li><li>Solat di Masjid Nabawi: pahala 1,000 kali ganda.</li></ul>`,d:["salamnabi","salamsahabat","kubur"]},
+{t:"Tempat Istimewa di Makkah",s:"Masjidil Haram & ziarah",html:`<ul><li><b>Multazam</b> — antara Hajar Aswad &amp; pintu Kaabah; tempat mustajab doa.</li><li><b>Hijir Ismail</b> — sebahagian Kaabah; solat di dalamnya seperti solat dalam Kaabah.</li><li><b>Maqam Ibrahim</b> &amp; <b>Rukun Yamani</b>.</li><li>Solat di Masjidil Haram: pahala 100,000 kali ganda. Perbanyakkan <b>tawaf sunat</b>.</li><li>Ziarah: Jabal Rahmah (Arafah), Mina, Muzdalifah, Jabal Nur (Gua Hira'), Jabal Thur.</li></ul>`},
+{t:"Doa Harian",s:"Masjid & perjalanan",html:"",d:["masuk","keluar","kenderaan"]}
+];
+
+const CHECK=[
+{id:"dok",t:"📄 Dokumen",i:["Pasport (sah lebih 6 bulan)","Visa umrah","Permit umrah dalam aplikasi Nusuk","Tiket penerbangan","Insurans perjalanan","Salinan dokumen (cetak + gambar dalam app)","Kad/sijil vaksin meningokokal"]},
+{id:"kes",t:"💊 Kesihatan",i:["Vaksin meningokokal ACYW","Vaksin influenza","Ubat harian mencukupi + lebihan","Pelitup muka","Plaster lepuh & krim kaki","Ubat batuk, selsema, demam & cirit-birit","Gula-gula pelega tekak"]},
+{id:"pak",t:"🧳 Pakaian & Kelengkapan",i:["Kain ihram 2 pasang + tali pinggang ihram","Sandal/kasut selesa (sudah biasa dipakai)","Jaket nipis (malam Madinah sejuk)","Beg kasut kecil","Beg sandang/pinggang","Sejadah ringan","Botol air boleh lipat","Payung kecil","Kaunter tasbih / jari","Sabun & syampu tanpa wangian (untuk waktu ihram)"]},
+{id:"dig",t:"📱 Digital",i:["Aplikasi Nusuk dipasang & boleh log masuk","eSIM / roaming diaktifkan","Peta offline Makkah & Madinah (Google Maps)","Powerbank + kabel","Nombor mutawwif & ketua kumpulan disimpan","App Umrah Kami dipasang di kedua-dua telefon","Tetapan app dilengkapkan (nama, pasangan, mutawwif)"]},
+{id:"wang",t:"💵 Kewangan",i:["Wang Riyal tunai secukupnya","Kad debit multi-mata wang"]},
+{id:"ihram",t:"🕋 Hari Ihram",i:["Mandi sunat ihram","Potong kuku & rambut","Pakai ihram sebelum naik pesawat (jika terus ke Jeddah)","Peka pengumuman miqat","Hafal/simpan lafaz niat & talbiah"]},
+{id:"hari",t:"☀️ Setiap Hari (boleh set semula)",daily:true,i:["Kad hotel dalam dompet","Telefon bercas penuh + powerbank","Botol air","Beg kasut","Ubat & pelitup muka","Pintu masuk & titik pertemuan disimpan dalam app","Beritahu pasangan ke mana hendak pergi"]}
+];
+
+const PTYPE={hotel:{n:"Hotel",ic:"🏨"},pintu:{n:"Pintu Masjid",ic:"🚪"},temu:{n:"Titik Pertemuan",ic:"📍"},lain:{n:"Lain-lain",ic:"⭐"}};
+const PCAT=["Hotel","Pintu","Pertemuan","Dokumen","Lain-lain"];
+const TYPE2CAT={hotel:"Hotel",pintu:"Pintu",temu:"Pertemuan",lain:"Lain-lain"};
+
+/* ===================== STATE ===================== */
+const LS="umrahkami_v1";
+const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
+function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
+let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(m,ms=2200){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),ms)}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const fmtT=ts=>new Date(ts).toLocaleTimeString("ms-MY",{hour:"2-digit",minute:"2-digit"});
+const fmtDT=ts=>new Date(ts).toLocaleString("ms-MY",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function fmtDist(m){return m<1000?Math.round(m)+" m":(m/1000).toFixed(m<10000?2:1)+" km"}
+function phoneClean(p){return String(p||"").replace(/[^\d+]/g,"")}
+function waNum(p){let n=String(p||"").replace(/\D/g,"");if(n.startsWith("0"))n="6"+n;return n}
+function mapLink(lat,lng){return `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`}
+function haversine(a,b,c,d){const R=6371e3,t=x=>x*Math.PI/180;const dl=t(c-a),dg=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bearing(a,b,c,d){const t=x=>x*Math.PI/180;const y=Math.sin(t(d-b))*Math.cos(t(c));const x=Math.cos(t(a))*Math.sin(t(c))-Math.sin(t(a))*Math.cos(t(c))*Math.cos(t(d-b));return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function doaCard(k){const d=D[k];if(!d)return"";return `<div class="doa" data-s="${esc((d.t+" "+d.rm+" "+d.mk).toLowerCase())}"><div class="dt">${d.t}</div><div class="ar" lang="ar">${d.ar}</div><div class="rm">${d.rm}</div><div class="mk">${d.mk}</div>${d.src?`<div class="src">${d.src}</div>`:""}</div>`}
+
+/* ===================== IndexedDB (photos) ===================== */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open("umrahkami",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(mode,fn){const db=await dbp;return new Promise((res,rej)=>{const tx=db.transaction("photos",mode);const r=fn(tx.objectStore("photos"));tx.oncomplete=()=>res(r?r.result:undefined);tx.onerror=()=>rej(tx.error)})}
+const putPhoto=p=>idb("readwrite",s=>s.put(p));
+const getPhotos=()=>idb("readonly",s=>s.getAll());
+const getPhoto=id=>idb("readonly",s=>s.get(id));
+const delPhoto=id=>idb("readwrite",s=>s.delete(id));
+function compress(file,max=1400){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL("image/jpeg",.8))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function pickPhoto(cam){return new Promise(res=>{const inp=cam?$("#fCam"):$("#fGal");inp.value="";inp.onchange=async()=>{const f=inp.files[0];if(!f)return res(null);try{res(await compress(f))}catch(e){toast("Gagal membaca gambar");res(null)}};inp.click()})}
+
+/* ===================== GEO ===================== */
+function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("GPS tidak disokong"));let best=null,fin=false;const id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy){best=p;onUpd&&onUpd(p)}if(p.coords.accuracy<=12)done()},e=>{if(!best&&!fin){fin=true;navigator.geolocation.clearWatch(id);clearTimeout(t);rej(e)}},{enableHighAccuracy:true,maximumAge:0,timeout:ms});const t=setTimeout(done,ms);function done(){if(fin)return;fin=true;navigator.geolocation.clearWatch(id);clearTimeout(t);best?res(best):rej(new Error("Tiada isyarat GPS"))}})}
+function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
+
+/* ===================== ROUTER ===================== */
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Kami Berdua","Keselamatan pasangan"],kecemasan:["Kecemasan","Nombor penting"],tetapan:["Tetapan","Maklumat diri & app"]};
+const NAVOF={semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
+let cur="home",wakeLock=null;
+function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
+window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
+function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,tetapan:renderSettings}[p]||(()=>{}))()}
+async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
+
+/* ===================== MODAL ===================== */
+let modalCleanup=null;
+function openModal(html,full=false,cleanup=null){$("#sheet").innerHTML=html;$("#modal").classList.toggle("full",full);$("#sheet").scrollTop=0;const was=$("#modal").classList.contains("on");if(was&&modalCleanup&&modalCleanup!==cleanup){try{modalCleanup()}catch(e){}}modalCleanup=cleanup;$("#modal").classList.add("on");if(!was)history.pushState({m:1},"",location.hash)}
+function closeModal(fromPop){if(modalCleanup){try{modalCleanup()}catch(e){}modalCleanup=null}$("#modal").classList.remove("on","full");$("#sheet").innerHTML=""}
+function mhead(t){return `<div class="mh"><h3>${t}</h3><button class="xbtn" onclick="history.back()">✕</button></div>`}
+
+/* ===================== HOME ===================== */
+function renderHome(){
+  const s=S.settings;
+  const h=new Date().getHours();
+  $("#hGreet").textContent="Assalamualaikum"+(h<12?" · Selamat pagi":h<15?" · Selamat tengah hari":h<19?" · Selamat petang":" · Selamat malam");
+  $("#hName").textContent=s.name?s.name:"Selamat datang ke Umrah Kami";
+  const done=STEPS.filter(x=>S.steps[x.id]).length;
+  $("#hProg").style.width=(done/STEPS.length*100)+"%";$("#hProgTx").textContent=done+"/"+STEPS.length;
+  const nx=STEPS.find(x=>!S.steps[x.id]);
+  $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
+  $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon pasangan &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
+  $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">💑</div><div class="grow"><b>${esc(s.partnerName||"Pasangan")}</b><div class="mut">${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div><div class="mut" style="margin-top:8px">🔜 Lokasi langsung dalam app — Fasa 2.</div>`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan pasangan</a></div>`;
+}
+
+/* ===================== GUIDE ===================== */
+let guideBuilt=false;
+function renderGuide(){
+  if(!guideBuilt){
+    $("#guideSteps").innerHTML=STEPS.map((x,i)=>`<details class="step${S.steps[x.id]?" done":""}" id="st-${x.id}"><summary><div class="no">${S.steps[x.id]?"✓":i+1}</div><div class="st"><b>${x.t}</b><span>${x.s}</span></div></summary><div class="body"><ul>${x.n.map(n=>`<li>${n}</li>`).join("")}</ul>${x.d.map(doaCard).join("")}<button class="btn ${S.steps[x.id]?"":"grn"} blk" style="margin-top:8px" onclick="toggleStep('${x.id}')">${S.steps[x.id]?"↶ Tanda belum selesai":"✓ Tandakan selesai"}</button></div></details>`).join("");
+    $("#guideRef").innerHTML=REFS.map(r=>`<details class="step"><summary><div class="no">📖</div><div class="st"><b>${r.t}</b><span>${r.s}</span></div></summary><div class="body">${r.html}${(r.d||[]).map(doaCard).join("")}</div></details>`).join("");
+    guideBuilt=true;
+  }
+}
+function openStep(id){renderGuide();const el=$("#st-"+id);if(el){el.open=true;setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80)}}
+function toggleStep(id){S.steps[id]=!S.steps[id];save();guideBuilt=false;renderGuide();openStep(id);if(S.steps[id]){vib(40);toast("Alhamdulillah ✓");const i=STEPS.findIndex(x=>x.id===id);if(STEPS[i+1]){const el=$("#st-"+id);if(el)el.open=false;openStep(STEPS[i+1].id)}}}
+function resetSteps(){if(!confirm("Set semula semua tanda kemajuan umrah?"))return;S.steps={};save();guideBuilt=false;renderGuide();toast("Kemajuan diset semula")}
+function filterGuide(){const q=$("#gq").value.trim().toLowerCase();document.querySelectorAll("#p-guide details.step").forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.style.display=hit?"":"none";if(q&&hit)d.open=true})}
+
+/* ===================== COUNTER ===================== */
+function setMode(m){S.mode=m;save();renderKira()}
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
+function renderKira(){
+  const m=S.mode,c=S.counters[m],n=c.n;
+  $("#mTawaf").classList.toggle("on",m==="tawaf");$("#mSaie").classList.toggle("on",m==="saie");
+  let svg="";for(let i=0;i<7;i++){const a0=i*360/7+8,a1=(i+1)*360/7-8;svg+=`<path d="${arc(100,100,86,a0,a1)}" fill="none" stroke="${i<n?"#d4af37":"var(--line)"}" stroke-width="16" stroke-linecap="round"/>`}
+  $("#ring").innerHTML=svg;$("#cNum").textContent=n;
+  const tap=$("#cTap");tap.disabled=n>=7;
+  let hint="",doa=[],dir="";
+  if(m==="tawaf"){
+    dir=n<7?`Pusingan ${n+1}${n<3?" · ramal":""}`:"Selesai ✓";
+    tap.textContent=n<7?`✓ Selesai pusingan ${n+1}`:"Tawaf selesai";
+    if(n===0)hint=`<b>Mula:</b> Berdiri di garisan Hajar Aswad (lampu hijau di dinding), Kaabah di sebelah kiri. Lelaki buka bahu kanan. Hadap Hajar Aswad, angkat tangan kanan dan baca <i>Bismillāhi wallāhu akbar</i>. Berhenti talbiah.`;
+    else if(n<7)hint=`<b>Pusingan ${n+1}:</b> ${n<3?"Lelaki berjalan cepat langkah pendek (ramal) jika tidak sesak. ":""}Berzikir &amp; berdoa bebas. Di garisan Hajar Aswad: angkat tangan &amp; takbir, kemudian tekan butang di atas.`;
+    else hint=`<b>Tawaf selesai — Alhamdulillah!</b> Lelaki tutup bahu kanan. Solat sunat tawaf 2 rakaat, minum zamzam, kemudian ke Safa untuk sa'ie.<div class="btns" style="margin-top:10px"><button class="btn grn sm" onclick="S.steps.tawaf=true;save();setMode('saie')">Teruskan ke Sa'ie →</button></div>`;
+    doa=n<7?["istilam","rabbana"]:["maqam","zamzam"];
+  }else{
+    const fromSafa=n%2===0;
+    dir=n<7?(fromSafa?"Safa → Marwah":"Marwah → Safa"):"Tamat di Marwah ✓";
+    tap.textContent=n<7?`✓ Sampai di ${fromSafa?"Marwah":"Safa"} (${n+1})`:"Sa'ie selesai";
+    if(n===0)hint=`<b>Mula di Bukit Safa.</b> Baca ayat <i>Innaṣ-ṣafā…</i>, naik dan hadap Kaabah, bertakbir &amp; berdoa. Kemudian berjalan ke Marwah.`;
+    else if(n<7)hint=`<b>Perjalanan ${n+1}: ${fromSafa?"Safa → Marwah":"Marwah → Safa"}.</b> Hadap Kaabah &amp; berdoa di atas bukit. Lelaki berlari-lari anak di antara lampu hijau.`;
+    else hint=`<b>Sa'ie selesai di Marwah — Alhamdulillah!</b> Seterusnya bercukur/bergunting untuk tahallul.<div class="btns" style="margin-top:10px"><button class="btn grn sm" onclick="S.steps.saie=true;save();go('guide');openStep('tahallul')">Ke langkah Tahallul →</button></div>`;
+    doa=n===0?["safa","zikirsafa"]:n<7?["zikirsafa","hijau"]:[];
+  }
+  $("#cDir").textContent=dir;$("#cHint").innerHTML=hint;$("#cDoa").innerHTML=doa.map(doaCard).join("");
+  $("#cLog").innerHTML=c.log.length?c.log.map((t,i)=>`<div><span>${m==="tawaf"?"Pusingan":"Perjalanan"} ${i+1}</span><span>${fmtT(t)}${i>0?` · ${Math.round((t-c.log[i-1])/60000)} min`:""}</span></div>`).join(""):`<div class="empty" style="padding:6px">Belum bermula</div>`;
+}
+let lastTap=0;
+function tapCount(){const c=S.counters[S.mode];if(c.n>=7)return;const now=Date.now();if(now-lastTap<3000){toast("Tekan sekali sahaja setiap pusingan");return}lastTap=now;c.n++;c.log.push(now);save();vib(c.n>=7?[120,80,120,80,240]:60);if(c.n>=7)toast(S.mode==="tawaf"?"Tawaf selesai! Alhamdulillah":"Sa'ie selesai! Alhamdulillah",3000);renderKira()}
+function undoCount(){const c=S.counters[S.mode];if(!c.n)return;c.n--;c.log.pop();save();vib(30);lastTap=0;renderKira();toast("Dibatalkan 1")}
+function resetCount(){if(!confirm(`Set semula kiraan ${S.mode==="tawaf"?"tawaf":"sa'ie"}?`))return;S.counters[S.mode]={n:0,log:[]};save();lastTap=0;renderKira()}
+
+/* ===================== PLACES ===================== */
+async function renderPlaces(){
+  const photos=await getPhotos().catch(()=>[]);
+  const thumb=pid=>{const p=photos.find(x=>x.placeId===pid);return p?`style="background-image:url('${p.data}')"`:""};
+  let h="";
+  for(const t of ["hotel","pintu","temu","lain"]){
+    const list=S.places.filter(p=>p.type===t).sort((a,b)=>b.ts-a.ts);
+    h+=`<h2 class="sec">${PTYPE[t].ic} ${PTYPE[t].n}</h2>`;
+    h+=list.map(p=>`<div class="card"><div class="place"><div class="th" ${thumb(p.id)}>${thumb(p.id)?"":PTYPE[t].ic}</div><div class="pi"><b>${esc(p.name||PTYPE[t].n)}</b><span>${p.lat?`📡 ±${Math.round(p.acc)} m`:"⚠️ Tiada GPS"} · ${fmtDT(p.ts)}</span>${p.note?`<div class="mut" style="font-size:13px">${esc(p.note)}</div>`:""}</div></div><div class="acts"><button class="btn pri sm grow" onclick="navTo('${p.id}')">🧭 Bawa saya</button><button class="btn sm" onclick="sharePlace('${p.id}')">📤</button><button class="btn sm" onclick="editPlace('${p.id}')">✏️</button></div></div>`).join("")||`<div class="card empty" style="margin:6px 0">Belum disimpan</div>`;
+    h+=`<button class="btn sm" style="margin:4px 0 6px" onclick="newPlace('${t}',${t!=="hotel"})">➕ Tambah ${PTYPE[t].n.toLowerCase()}</button>`;
+  }
+  $("#placeList").innerHTML=h;
+}
+function quickPlace(t){const list=S.places.filter(p=>p.type===t).sort((a,b)=>b.ts-a.ts);if(list.length&&list[0].lat)navTo(list[0].id);else if(list.length)editPlace(list[0].id);else{toast(`Belum ada ${PTYPE[t].n.toLowerCase()} disimpan`);newPlace(t,t!=="hotel")}}
+let draft=null;
+function newPlace(type,autoGps){draft={id:uid(),type,name:"",nameAr:"",addr:"",room:"",note:"",lat:null,lng:null,acc:null,ts:Date.now(),_new:true,_photos:[]};placeForm();if(autoGps)grabGps()}
+async function editPlace(id){const p=S.places.find(x=>x.id===id);if(!p)return;draft={...p,_photos:[]};const ph=(await getPhotos()).filter(x=>x.placeId===id);draft._photos=ph.map(x=>({id:x.id,data:x.data,old:true}));placeForm()}
+function placeForm(){
+  const d=draft,isH=d.type==="hotel";
+  openModal(`${mhead(d._new?"Simpan lokasi":"Kemaskini lokasi")}
+  <label class="f">Jenis</label><select class="i" id="pfType" onchange="draft.type=this.value;syncDraft();placeForm()">${Object.entries(PTYPE).map(([k,v])=>`<option value="${k}" ${k===d.type?"selected":""}>${v.ic} ${v.n}</option>`).join("")}</select>
+  <label class="f">Nama ${isH?"hotel":"/ label"}</label><input class="i" id="pfName" value="${esc(d.name)}" placeholder="${isH?"cth: Hilton Suites Makkah":d.type==="pintu"?"cth: Pintu 79 King Fahd":"cth: Bawah Menara Jam, tiang 3"}">
+  ${isH?`<label class="f">Nama hotel dalam bahasa Arab (dari kad hotel)</label><input class="i" id="pfAr" dir="rtl" value="${esc(d.nameAr)}" placeholder="فندق …"><label class="f">Alamat hotel</label><textarea class="i" id="pfAddr" placeholder="Alamat penuh (Arab/Inggeris)">${esc(d.addr)}</textarea><label class="f">Nombor bilik</label><input class="i" id="pfRoom" value="${esc(d.room)}">`:""}
+  <label class="f">Nota / mercu tanda</label><textarea class="i" id="pfNote" placeholder="cth: sebelah kedai kurma, eskalator kanan">${esc(d.note)}</textarea>
+  <label class="f">Lokasi GPS</label><div class="gps" id="pfGps">${d.lat?`✅ ${d.lat.toFixed(5)}, ${d.lng.toFixed(5)} (±${Math.round(d.acc)} m)`:"Belum diambil"}</div>
+  <button class="btn grn blk" style="margin-top:8px" onclick="grabGps()">📡 Ambil lokasi saya sekarang</button>
+  <label class="f">Gambar</label><div class="btns"><button class="btn sm" onclick="addDraftPhoto(true)">📷 Kamera</button><button class="btn sm" onclick="addDraftPhoto(false)">🖼️ Galeri</button></div>
+  <div class="photos" id="pfPhotos"></div>
+  <div class="btns" style="margin-top:18px"><button class="btn pri" onclick="savePlace()">💾 Simpan</button>${d._new?"":`<button class="btn red" onclick="deletePlace()">🗑️ Padam</button>`}</div>`,false,placeCleanup);
+  drawDraftPhotos();
+}
+function syncDraft(){const g=id=>{const e=$(id);return e?e.value:undefined};const d=draft;["name:#pfName","nameAr:#pfAr","addr:#pfAddr","room:#pfRoom","note:#pfNote"].forEach(x=>{const[k,s]=x.split(":");const v=g(s);if(v!==undefined)d[k]=v})}
+function drawDraftPhotos(){const el=$("#pfPhotos");if(!el)return;el.innerHTML=draft._photos.filter(p=>!p.del).map(p=>`<div class="ph" style="background-image:url('${p.data}')"><button onclick="draft._photos.find(x=>x.id==='${p.id}').del=true;drawDraftPhotos()">✕</button></div>`).join("")}
+async function addDraftPhoto(cam){syncDraft();const data=await pickPhoto(cam);if(data){draft._photos.push({id:uid(),data});drawDraftPhotos()}}
+let gpsAbort=false;function placeCleanup(){gpsAbort=true}
+async function grabGps(){gpsAbort=false;const el=()=>$("#pfGps");if(el())el().innerHTML="⏳ Mencari isyarat GPS… (tunggu hingga ±15 m jika boleh)";try{const p=await getFix(p=>{if(el())el().innerHTML=`⏳ ±${Math.round(p.coords.accuracy)} m… memperbaiki ketepatan`});if(gpsAbort||!draft)return;draft.lat=p.coords.latitude;draft.lng=p.coords.longitude;draft.acc=p.coords.accuracy;if(el())el().innerHTML=`✅ ${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)} (±${Math.round(draft.acc)} m)`;vib(40)}catch(e){if(el())el().innerHTML="⚠️ "+geoErr(e)}}
+async function savePlace(){syncDraft();const d=draft;if(!d.name)d.name=PTYPE[d.type].n;for(const p of d._photos){if(p.del&&p.old)await delPhoto(p.id);else if(!p.del&&!p.old)await putPhoto({id:p.id,placeId:d.id,cat:TYPE2CAT[d.type],data:p.data,note:d.name,ts:Date.now()})}const{_new,_photos,...clean}=d;if(_new)clean.ts=Date.now();const i=S.places.findIndex(x=>x.id===d.id);if(i>=0)S.places[i]=clean;else S.places.push(clean);save();draft=null;history.back();toast("Lokasi disimpan ✓");vib(40);if(cur==="lokasi")renderPlaces();else render(cur)}
+async function deletePlace(){if(!confirm("Padam lokasi ini berserta gambarnya?"))return;const id=draft.id;S.places=S.places.filter(x=>x.id!==id);save();for(const p of (await getPhotos()).filter(x=>x.placeId===id))await delPhoto(p.id);draft=null;history.back();renderPlaces();toast("Dipadam")}
+function sharePlace(id){const p=S.places.find(x=>x.id===id);if(!p)return;let tx=`${PTYPE[p.type].ic} ${p.name}`;if(p.nameAr)tx+=`\n${p.nameAr}`;if(p.addr)tx+=`\n${p.addr}`;if(p.note)tx+=`\nNota: ${p.note}`;if(p.lat)tx+=`\n${mapLink(p.lat,p.lng)}`;shareText(tx)}
+function shareText(tx,toPartner){if(toPartner&&S.settings.partnerPhone){window.open(`https://wa.me/${waNum(S.settings.partnerPhone)}?text=${encodeURIComponent(tx)}`,"_blank");return}if(navigator.share)navigator.share({text:tx}).catch(()=>{});else window.open(`https://wa.me/?text=${encodeURIComponent(tx)}`,"_blank")}
+
+/* ===================== NAVIGATOR ===================== */
+function navTo(id){
+  const p=S.places.find(x=>x.id===id);if(!p)return;
+  if(!p.lat){toast("Lokasi ini tiada GPS — sila kemaskini");editPlace(id);return}
+  let heading=null,pos=null,wid=null;
+  openModal(`${mhead(`${PTYPE[p.type].ic} ${esc(p.name)}`)}
+  <div class="navbox"><svg class="arrow" id="nvArrow" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M50 10 L72 70 L50 58 L28 70 Z" fill="#d4af37"/></svg>
+  <div class="dist" id="nvDist">…</div><div class="mut" id="nvInfo">Mencari lokasi anda…</div><div class="mut" id="nvComp" style="margin-top:4px"></div></div>
+  ${p.note?`<div class="card" style="margin:8px 0">📝 ${esc(p.note)}</div>`:""}
+  <div class="photos" id="nvPh"></div>
+  <div class="btns" style="margin-top:12px"><a class="btn grn" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking">🗺️ Buka di Google Maps</a></div>
+  ${p.type==="hotel"?`<button class="btn blk" style="margin-top:8px" onclick="openLost()">🆘 Tunjuk Kad Saya Sesat</button>`:""}`,true,()=>{if(wid!=null)navigator.geolocation.clearWatch(wid);window.removeEventListener("deviceorientationabsolute",onOri);window.removeEventListener("deviceorientation",onOri)});
+  getPhotos().then(ph=>{const el=$("#nvPh");if(el)el.innerHTML=ph.filter(x=>x.placeId===id).map(x=>`<div class="ph" style="background-image:url('${x.data}')" onclick="viewPhoto('${x.id}')"></div>`).join("")});
+  function upd(){if(!pos)return;const{latitude:a,longitude:b,accuracy:acc}=pos.coords;const dist=haversine(a,b,p.lat,p.lng),br=bearing(a,b,p.lat,p.lng);const dEl=$("#nvDist");if(!dEl)return;dEl.innerHTML=dist<1000?`${Math.round(dist)}<small> m</small>`:`${(dist/1000).toFixed(2)}<small> km</small>`;$("#nvInfo").textContent=dist<Math.max(20,acc)?"✅ Anda sudah hampir/di lokasi ini":`Ketepatan GPS anda ±${Math.round(acc)} m`;const rot=heading==null?br:br-heading;$("#nvArrow").style.transform=`rotate(${rot}deg)`;$("#nvComp").textContent=heading==null?`Kompas tidak aktif — anak panah merujuk UTARA di atas (arah ${Math.round(br)}°)`:"Pegang telefon rata, ikut anak panah"}
+  function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;const so=(screen.orientation&&screen.orientation.angle)||0;heading=(h+so+360)%360;upd()}
+  if("ondeviceorientationabsolute" in window)window.addEventListener("deviceorientationabsolute",onOri);else window.addEventListener("deviceorientation",onOri);
+  wid=navigator.geolocation.watchPosition(x=>{pos=x;upd()},e=>{const el=$("#nvInfo");if(el)el.textContent=geoErr(e)},{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+}
+
+/* ===================== LOST CARD ===================== */
+function openLost(){
+  const s=S.settings;const h=S.places.filter(p=>p.type==="hotel").sort((a,b)=>b.ts-a.ts)[0];
+  const f=s.gender==="P";
+  openModal(`${mhead("Kad Saya Sesat")}
+  <div class="lost">
+    <div class="lar">${f?"أَنَا مُعْتَمِرَةٌ مِنْ مَالِيزِيَا وَقَدْ ضَلَلْتُ الطَّرِيْقَ":"أَنَا مُعْتَمِرٌ مِنْ مَالِيزِيَا وَقَدْ ضَلَلْتُ الطَّرِيْقَ"}<br>أَرْجُو مُسَاعَدَتِيْ لِلْوُصُوْلِ إِلَى فُنْدُقِيْ</div>
+    <div class="len">I am an Umrah pilgrim from <b>Malaysia</b> and I am lost.<br>Please help me get to my hotel.</div>
+    ${s.name?`<div class="big">${esc(s.name)}</div>`:""}
+    <div class="hotel">${h?`<div style="font-size:13px;color:#666">HOTEL / فندق</div>${h.nameAr?`<div class="har">${esc(h.nameAr)}</div>`:""}<div class="big">${esc(h.name)}</div>${h.addr?`<div style="margin-top:4px">${esc(h.addr)}</div>`:""}${h.room?`<div style="margin-top:4px">Room / غرفة: <b>${esc(h.room)}</b></div>`:""}`:`<div style="color:#b00">Hotel belum disimpan — tambah di tab Lokasi</div>`}</div>
+    ${s.mutawwifPhone?`<div class="hotel"><div style="font-size:13px;color:#666">GROUP LEADER / المرشد</div><div class="big">${esc(s.mutawwifName||"Mutawwif")}</div><div class="big">${esc(s.mutawwifPhone)}</div></div>`:""}
+    ${s.partnerPhone?`<div class="hotel"><div style="font-size:13px;color:#666">FAMILY / العائلة</div><div class="big">${esc(s.partnerName||"")} ${esc(s.partnerPhone)}</div></div>`:""}
+  </div>
+  <div class="btns" style="margin-top:12px">${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 Pasangan</a>`:""}</div>
+  ${h&&h.lat?`<button class="btn pri blk" style="margin-top:8px" onclick="history.back();setTimeout(()=>navTo('${h.id}'),150)">🧭 Pandu ke hotel</button>`:""}`,true);
+}
+
+/* ===================== SOS & SHARE ===================== */
+async function locText(){try{toast("Mendapatkan lokasi…",4000);const p=await getFix(null,8000);return `${mapLink(p.coords.latitude,p.coords.longitude)} (±${Math.round(p.coords.accuracy)} m)`}catch(e){return "(lokasi GPS tidak dapat diperoleh)"}}
+async function shareMyLoc(){const l=await locText();shareText(`📍 Lokasi ${S.settings.name||"saya"} sekarang (${fmtT(Date.now())}):\n${l}`,!!S.settings.partnerPhone)}
+function openSOS(){
+  const s=S.settings;
+  openModal(`${mhead("🚨 Kecemasan")}
+  <button class="btn red blk" style="min-height:70px;font-size:20px" onclick="sendSOS()">🆘 Hantar SOS + lokasi kepada ${esc(s.partnerName||"pasangan")}</button>
+  <div class="mut" style="margin:6px 2px 12px">Membuka WhatsApp dengan mesej kecemasan &amp; pautan lokasi anda.</div>
+  <div class="btns">${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 ${esc(s.partnerName||"Pasangan")}</a>`:""}${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}</div>
+  <div class="btns" style="margin-top:8px"><a class="btn" href="tel:911">📞 911 Kecemasan</a><a class="btn" href="tel:997">🚑 997</a></div>
+  <button class="btn blk" style="margin-top:8px" onclick="history.back();setTimeout(openLost,150)">🪪 Kad Saya Sesat</button>
+  ${!s.partnerPhone?`<div class="card" style="border-color:var(--gold)">Telefon pasangan belum ditetapkan. <a href="#" onclick="history.back();setTimeout(()=>go('tetapan'),150);return false">Tetapkan</a></div>`:""}`);
+}
+async function sendSOS(){const l=await locText();const tx=`🆘 SOS! ${S.settings.name||"Saya"} perlukan bantuan SEGERA.\nLokasi (${fmtT(Date.now())}): ${l}`;vib([200,100,200]);shareText(tx,true)}
+
+/* ===================== CHECKLIST ===================== */
+function renderCheck(){
+  let h="";let tot=0,dn=0;
+  for(const sec of CHECK){
+    const items=[...sec.i.map((t,i)=>({k:sec.id+"_"+i,t})),...(S.custom[sec.id]||[]).map(c=>({k:c.k,t:c.t,cust:1}))];
+    const d=items.filter(x=>S.check[x.k]).length;tot+=items.length;dn+=d;
+    h+=`<div class="card"><div class="row"><h3 class="grow">${sec.t}</h3><span class="pill ${d===items.length?"g":"y"}">${d}/${items.length}</span></div>${items.map(x=>`<label class="ck ${S.check[x.k]?"on":""}"><input type="checkbox" ${S.check[x.k]?"checked":""} onchange="S.check['${x.k}']=this.checked;save();renderCheck()"><span>${esc(x.t)}</span>${x.cust?`<button class="x" onclick="event.preventDefault();delCustom('${sec.id}','${x.k}')">✕</button>`:""}</label>`).join("")}<div class="btns" style="margin-top:8px"><button class="btn sm" onclick="addCustom('${sec.id}')">➕ Tambah item</button>${sec.daily?`<button class="btn sm" onclick="resetDaily('${sec.id}')">↺ Set semula harian</button>`:""}</div></div>`;
+  }
+  $("#checkList").innerHTML=`<div class="hero" style="margin-top:8px"><div class="greet">Persediaan keseluruhan</div><div class="nm">${dn} / ${tot} siap</div><div class="prog"><i style="width:${tot?dn/tot*100:0}%"></i></div></div>`+h;
+}
+function addCustom(sec){const t=prompt("Item baharu:");if(!t||!t.trim())return;(S.custom[sec]=S.custom[sec]||[]).push({k:"c_"+uid(),t:t.trim()});save();renderCheck()}
+function delCustom(sec,k){S.custom[sec]=(S.custom[sec]||[]).filter(x=>x.k!==k);delete S.check[k];save();renderCheck()}
+function resetDaily(sec){Object.keys(S.check).forEach(k=>{if(k.startsWith(sec+"_"))delete S.check[k]});(S.custom[sec]||[]).forEach(c=>delete S.check[c.k]);save();renderCheck();toast("Senarai harian diset semula")}
+
+/* ===================== GALLERY ===================== */
+async function renderGallery(){
+  const ph=(await getPhotos().catch(()=>[])).sort((a,b)=>b.ts-a.ts);
+  if(!ph.length){$("#galList").innerHTML=`<div class="card empty">Tiada gambar lagi.<br>Ambil gambar pasport, visa, kad hotel, papan pintu masjid &amp; mercu tanda.</div>`;return}
+  $("#galList").innerHTML=PCAT.map(c=>{const l=ph.filter(p=>p.cat===c);return l.length?`<h2 class="sec">${c} (${l.length})</h2><div class="photos">${l.map(p=>`<div class="ph" style="background-image:url('${p.data}')" onclick="viewPhoto('${p.id}')"></div>`).join("")}</div>`:""}).join("");
+}
+async function addGalleryPhoto(cam){const data=await pickPhoto(cam);if(!data)return;openModal(`${mhead("Simpan gambar")}<img src="${data}" style="width:100%;border-radius:12px;max-height:40vh;object-fit:contain;background:#000"><label class="f">Kategori</label><select class="i" id="gCat">${PCAT.map(c=>`<option ${c==="Dokumen"?"selected":""}>${c}</option>`).join("")}</select><label class="f">Keterangan</label><input class="i" id="gNote" placeholder="cth: Pasport, kad bilik, pintu 79"><button class="btn pri blk" style="margin-top:14px" id="gSave">💾 Simpan</button>`);$("#gSave").onclick=async()=>{await putPhoto({id:uid(),placeId:null,cat:$("#gCat").value,note:$("#gNote").value,data,ts:Date.now()});history.back();renderGallery();toast("Gambar disimpan ✓")}}
+async function viewPhoto(id){const p=await getPhoto(id);if(!p)return;const pl=p.placeId?S.places.find(x=>x.id===p.placeId):null;openModal(`${mhead(esc(p.note||p.cat))}<div class="viewer"><img src="${p.data}"></div><div class="mut" style="margin:8px 2px">${p.cat} · ${fmtDT(p.ts)}${pl?` · ${esc(pl.name)}`:""}</div><div class="btns">${pl&&pl.lat?`<button class="btn pri" onclick="history.back();setTimeout(()=>navTo('${pl.id}'),150)">🧭 Bawa saya</button>`:""}${p.placeId?"":`<button class="btn red" onclick="if(confirm('Padam gambar ini?')){delPhoto('${p.id}').then(()=>{history.back();renderGallery()})}">🗑️ Padam</button>`}</div>`,true)}
+
+/* ===================== PARTNER ===================== */
+const QMSG=["✅ Saya dah sampai titik pertemuan","⏳ Tunggu saya, sekejap lagi sampai","🏨 Saya balik ke hotel","👍 Saya OK, jangan risau","🕋 Saya mula tawaf sekarang","🔋 Bateri telefon saya lemah","📍 Di mana awak sekarang?"];
+function renderPartner(){
+  const s=S.settings;
+  $("#partnerBox").innerHTML=`
+  <div class="hero" style="margin-top:8px"><div class="greet">Pasangan</div><div class="nm">${esc(s.partnerName||"Belum ditetapkan")}</div><div style="font-size:14px">${esc(s.partnerPhone||"")}</div>${s.partnerPhone?`<div class="btns" style="margin-top:10px"><a class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">WhatsApp</a></div>`:`<button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Tetapkan pasangan</button>`}</div>
+  <h2 class="sec">Mesej pantas (WhatsApp)</h2>
+  <div class="card">${QMSG.map((m,i)=>`<button class="btn blk" style="justify-content:flex-start;margin:5px 0" onclick="quickMsg(${i})">${m}</button>`).join("")}
+  <label class="ck" style="border:0"><input type="checkbox" id="qLoc" checked><span>Sertakan lokasi saya</span></label></div>
+  <h2 class="sec">Kongsi lokasi langsung</h2>
+  <div class="card"><b>Sementara Fasa 2 — guna WhatsApp Live Location:</b><ol style="padding-left:20px;margin:8px 0"><li>Buka chat pasangan di WhatsApp</li><li>Tekan 📎 → <b>Lokasi</b> → <b>Kongsi lokasi langsung</b></li><li>Pilih tempoh <b>8 jam</b></li></ol><div class="mut">Lakukan setiap pagi. Pastikan WhatsApp dibenarkan guna lokasi "Sentiasa".</div>${s.partnerPhone?`<a class="btn wa blk" style="margin-top:10px" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">Buka chat WhatsApp</a>`:""}</div>
+  <div class="card" style="border-style:dashed"><span class="pill y">Fasa 2</span><h3 style="margin-top:8px">Akan datang</h3><div class="mut">Gandingan telefon (kod/QR), peta lokasi langsung pasangan dalam app, jarak &amp; arah ke pasangan, paras bateri, dan SOS berbunyi di telefon pasangan.</div></div>`;
+}
+async function quickMsg(i){let tx=QMSG[i];if($("#qLoc").checked)tx+=`\n📍 ${await locText()}`;shareText(tx,true)}
+
+/* ===================== EMERGENCY ===================== */
+function renderEmerg(){
+  const s=S.settings;
+  const row=(n,p,i)=>`<div class="ck"><span><b>${esc(n)}</b><br><span class="mut">${esc(p)}</span></span><a class="btn grn sm" href="tel:${phoneClean(p)}">📞</a>${i!=null?`<button class="x" onclick="delContact(${i})">✕</button>`:""}</div>`;
+  $("#emergBox").innerHTML=`
+  <div class="card"><h3>Kumpulan &amp; keluarga</h3>
+  ${s.partnerPhone?row(s.partnerName||"Pasangan",s.partnerPhone):""}
+  ${s.mutawwifPhone?row("Mutawwif: "+(s.mutawwifName||""),s.mutawwifPhone):""}
+  ${s.leaderPhone?row("Ketua kumpulan",s.leaderPhone):""}
+  ${!s.partnerPhone&&!s.mutawwifPhone?`<div class="mut">Isi di <a href="#" onclick="go('tetapan');return false">Tetapan</a>.</div>`:""}</div>
+  <div class="card"><h3>Nombor kecemasan &amp; lain</h3>${S.contacts.map((c,i)=>row(c.n,c.p,i)).join("")}
+  <button class="btn sm" style="margin-top:10px" onclick="addContact()">➕ Tambah nombor</button>
+  <div class="mut" style="margin-top:10px">💡 Tambah nombor <b>Konsulat Jeneral Malaysia di Jeddah</b>, <b>Kedutaan Malaysia di Riyadh</b> &amp; pejabat agensi (dapatkan dari agensi / laman Wisma Putra).</div></div>
+  <div class="card"><h3>Maklumat perubatan saya</h3><div class="mut">Disimpan dalam telefon ini sahaja.</div><textarea class="i" style="margin-top:8px" id="medTx" placeholder="cth: ubat harian, alahan, kumpulan darah">${esc(s.medical)}</textarea><button class="btn sm" style="margin-top:8px" onclick="S.settings.medical=$('#medTx').value;save();toast('Disimpan ✓')">💾 Simpan</button></div>`;
+}
+function addContact(){const n=prompt("Nama / organisasi:");if(!n)return;const p=prompt("Nombor telefon (dengan kod negara, cth +966…):");if(!p)return;S.contacts.push({n,p});save();renderEmerg()}
+function delContact(i){if(!confirm("Padam nombor ini?"))return;S.contacts.splice(i,1);save();renderEmerg()}
+
+/* ===================== SETTINGS ===================== */
+function renderSettings(){
+  const s=S.settings;
+  const f=(k,l,ph,type="text")=>`<label class="f">${l}</label><input class="i" type="${type}" value="${esc(s[k])}" placeholder="${ph}" onchange="S.settings['${k}']=this.value.trim();save()">`;
+  $("#setBox").innerHTML=`
+  <div class="card"><h3>Maklumat saya</h3>${f("name","Nama penuh","cth: Muhamad Fadhil")}
+  <label class="f">Jantina (untuk teks Kad Saya Sesat)</label><select class="i" onchange="S.settings.gender=this.value;save()"><option value="L" ${s.gender==="L"?"selected":""}>Lelaki</option><option value="P" ${s.gender==="P"?"selected":""}>Perempuan</option></select></div>
+  <div class="card"><h3>Pasangan</h3>${f("partnerName","Nama pasangan","cth: Isteri / Suami")}${f("partnerPhone","Telefon pasangan (WhatsApp)","cth: 0123456789","tel")}</div>
+  <div class="card"><h3>Kumpulan</h3>${f("agency","Agensi","Nama agensi umrah")}${f("mutawwifName","Nama mutawwif","")}${f("mutawwifPhone","Telefon mutawwif","+966… / 01…","tel")}${f("leaderPhone","Telefon ketua kumpulan","","tel")}</div>
+  <div class="card"><h3>Paparan</h3><label class="f">Saiz tulisan Arab: <b id="arSz">${s.fontAr}px</b></label><input type="range" min="22" max="46" value="${s.fontAr}" style="width:100%" oninput="S.settings.fontAr=+this.value;applyTheme();$('#arSz').textContent=this.value+'px'" onchange="save()">
+  <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
+  <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
+  <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
+  <div class="ftr">Umrah Kami v1.0 · Fasa 1</div>`;
+}
+function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
+async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
+function importData(){const inp=$("#fImp");inp.value="";inp.onchange=async()=>{try{const j=JSON.parse(await inp.files[0].text());if(!j.S)throw 0;if(!confirm("Gantikan data sekarang dengan sandaran ini?"))return;S=merge(structuredClone(DEF),j.S);save();for(const p of (j.photos||[]))await putPhoto(p);applyTheme();guideBuilt=false;toast("Data dipulihkan ✓");go("home")}catch(e){toast("Fail tidak sah")}};inp.click()}
+async function wipeAll(){if(!confirm("Padam SEMUA data (lokasi, gambar, senarai semak, tetapan)? Tindakan ini tidak boleh diundur."))return;localStorage.removeItem(LS);const ph=await getPhotos();for(const p of ph)await delPhoto(p.id);S=structuredClone(DEF);applyTheme();guideBuilt=false;toast("Semua data dipadam");go("home")}
+
+/* ===================== INIT ===================== */
+applyTheme();
+const start=(location.hash||"#home").slice(1);
+history.replaceState({p:"home"},"","#home");
+go(TITLES[start]&&start!=="home"?start:"home");
+setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700)},3000);
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

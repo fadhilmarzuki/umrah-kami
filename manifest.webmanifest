@@ -1,0 +1,17 @@
+{
+  "name": "Umrah Kami",
+  "short_name": "Umrah Kami",
+  "description": "Teman umrah: senarai semak, bacaan, kiraan tawaf & sa'ie, lokasi penting dan keselamatan pasangan.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f3d2e",
+  "theme_color": "#0f3d2e",
+  "lang": "ms",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
