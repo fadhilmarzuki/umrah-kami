@@ -289,6 +289,7 @@ body.light .doa .rm{color:#8a6d12}
 <!-- ============ PLACES ============ -->
 <section class="page" id="p-lokasi">
   <button class="btn pri blk" style="margin-top:8px" onclick="newPlace('temu',true)">📍 Simpan lokasi saya sekarang</button>
+  <button class="btn blk" style="margin-top:8px" onclick="openOfflineMaps()">🗺️ Muat turun peta luar talian (Makkah · Madinah · Taif)</button>
   <div id="placeList"></div>
   <div class="card mut" style="font-size:14px">💡 <b>Tip:</b> GPS kurang tepat di dalam masjid &amp; bangunan. Simpan pin di kawasan terbuka (dataran), dan sentiasa ambil <b>gambar papan nombor pintu</b> serta mercu tanda berdekatan.</div>
 </section>
@@ -300,11 +301,12 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
     <button class="tile" onclick="go('pasangan')"><span class="ic">💑</span>Kami Berdua</button>
     <button class="tile" onclick="go('apps')"><span class="ic">📲</span>Apps Penting</button>
+    <button class="tile" onclick="openOfflineMaps()"><span class="ic">🗺️</span>Peta Offline</button>
     <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.2 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.3 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -437,7 +439,7 @@ const CHECK=[
 {id:"dok",t:"📄 Dokumen",i:["Pasport (sah lebih 6 bulan)","Visa umrah","Permit umrah dalam aplikasi Nusuk","Tiket penerbangan","Insurans perjalanan","Salinan dokumen (cetak + gambar dalam app)","Kad/sijil vaksin meningokokal"]},
 {id:"kes",t:"💊 Kesihatan",i:["Vaksin meningokokal ACYW","Vaksin influenza","Ubat harian mencukupi + lebihan","Pelitup muka","Plaster lepuh & krim kaki","Ubat batuk, selsema, demam & cirit-birit","Gula-gula pelega tekak"]},
 {id:"pak",t:"🧳 Pakaian & Kelengkapan",i:["Kain ihram 2 pasang + tali pinggang ihram","Sandal/kasut selesa (sudah biasa dipakai)","Jaket nipis (malam Madinah sejuk)","Beg kasut kecil","Beg sandang/pinggang","Sejadah ringan","Botol air boleh lipat","Payung kecil","Kaunter tasbih / jari","Sabun & syampu tanpa wangian (untuk waktu ihram)"]},
-{id:"dig",t:"📱 Digital",i:["Aplikasi Nusuk dipasang & boleh log masuk","eSIM / roaming diaktifkan","Peta offline Makkah & Madinah (Google Maps)","Powerbank + kabel","Nombor mutawwif & ketua kumpulan disimpan","App Umrah Kami dipasang di kedua-dua telefon","Tetapan app dilengkapkan (nama, pasangan, mutawwif)"]},
+{id:"dig",t:"📱 Digital",i:["Aplikasi Nusuk dipasang & boleh log masuk","eSIM / roaming diaktifkan","Peta offline Makkah, Madinah, Taif & Jeddah (Lagi → Peta Offline)","Powerbank + kabel","Nombor mutawwif & ketua kumpulan disimpan","App Umrah Kami dipasang di kedua-dua telefon","Tetapan app dilengkapkan (nama, pasangan, mutawwif)"]},
 {id:"wang",t:"💵 Kewangan",i:["Wang Riyal tunai secukupnya","Kad debit multi-mata wang"]},
 {id:"ihram",t:"🕋 Hari Ihram",i:["Mandi sunat ihram","Potong kuku & rambut","Pakai ihram sebelum naik pesawat (jika terus ke Jeddah)","Peka pengumuman miqat","Hafal/simpan lafaz niat & talbiah"]},
 {id:"hari",t:"☀️ Setiap Hari (boleh set semula)",daily:true,i:["Kad hotel dalam dompet","Telefon bercas penuh + powerbank","Botol air","Beg kasut","Ubat & pelitup muka","Pintu masuk & titik pertemuan disimpan dalam app","Beritahu pasangan ke mana hendak pergi"]}
@@ -657,14 +659,19 @@ async function shareMyLoc(){const l=await locText();shareText(`📍 Lokasi ${S.s
 function openSOS(){
   const s=S.settings;
   openModal(`${mhead("🚨 Kecemasan")}
-  <button class="btn red blk" style="min-height:70px;font-size:20px" onclick="sendSOS()">🆘 Hantar SOS + lokasi kepada ${esc(s.partnerName||"pasangan")}</button>
-  <div class="mut" style="margin:6px 2px 12px">Membuka WhatsApp dengan mesej kecemasan &amp; pautan lokasi anda.</div>
+  <div class="mut" style="margin:0 2px 8px">Hantar mesej kecemasan + pautan lokasi GPS kepada <b>${esc(s.partnerName||"pasangan")}</b>:</div>
+  <div class="btns"><button class="btn red" style="min-height:64px;font-size:18px" onclick="sendSOS('wa')">🆘 SOS WhatsApp</button><button class="btn red" style="min-height:64px;font-size:18px" onclick="sendSOS('sms')">🆘 SOS SMS</button></div>
+  <div class="mut" style="margin:6px 2px 12px">💡 Tiada data internet? Guna <b>SMS</b> — berfungsi melalui talian telefon biasa (roaming mesti aktif). Caj SMS roaming mungkin dikenakan.</div>
   <div class="btns">${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 ${esc(s.partnerName||"Pasangan")}</a>`:""}${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}</div>
   <div class="btns" style="margin-top:8px"><a class="btn" href="tel:911">📞 911 Kecemasan</a><a class="btn" href="tel:997">🚑 997</a></div>
   <button class="btn blk" style="margin-top:8px" onclick="history.back();setTimeout(openLost,150)">🪪 Kad Saya Sesat</button>
   ${!s.partnerPhone?`<div class="card" style="border-color:var(--gold)">Telefon pasangan belum ditetapkan. <a href="#" onclick="history.back();setTimeout(()=>go('tetapan'),150);return false">Tetapkan</a></div>`:""}`);
 }
-async function sendSOS(){const l=await locText();const tx=`🆘 SOS! ${S.settings.name||"Saya"} perlukan bantuan SEGERA.\nLokasi (${fmtT(Date.now())}): ${l}`;vib([200,100,200]);shareText(tx,true)}
+async function sendSOS(via){const l=await locText();vib([200,100,200]);
+  if(via==="sms"){sendSMS(`SOS! ${S.settings.name||"Saya"} perlukan bantuan SEGERA. Lokasi (${fmtT(Date.now())}): ${l}`);return}
+  shareText(`🆘 SOS! ${S.settings.name||"Saya"} perlukan bantuan SEGERA.\nLokasi (${fmtT(Date.now())}): ${l}`,true)}
+function sendSMS(tx){const p=S.settings.partnerPhone;if(!p){toast("Telefon pasangan belum ditetapkan");return}location.href=`sms:+${waNum(p)}?body=${encodeURIComponent(tx)}`}
+function stripEmoji(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu,"").replace(/\s+\n/g,"\n").trim()}
 
 /* ===================== CHECKLIST ===================== */
 function renderCheck(){
@@ -695,14 +702,16 @@ function renderPartner(){
   const s=S.settings;
   $("#partnerBox").innerHTML=`
   <div class="hero" style="margin-top:8px"><div class="greet">Pasangan</div><div class="nm">${esc(s.partnerName||"Belum ditetapkan")}</div><div style="font-size:14px">${esc(s.partnerPhone||"")}</div>${s.partnerPhone?`<div class="btns" style="margin-top:10px"><a class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">WhatsApp</a></div>`:`<button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Tetapkan pasangan</button>`}</div>
-  <h2 class="sec">Mesej pantas (WhatsApp)</h2>
+  <h2 class="sec">Mesej pantas</h2>
   <div class="card">${QMSG.map((m,i)=>`<button class="btn blk" style="justify-content:flex-start;margin:5px 0" onclick="quickMsg(${i})">${m}</button>`).join("")}
-  <label class="ck" style="border:0"><input type="checkbox" id="qLoc" checked><span>Sertakan lokasi saya</span></label></div>
+  <label class="ck" style="border:0"><input type="checkbox" id="qLoc" checked><span>Sertakan lokasi saya</span></label>
+  <label class="f" style="margin-top:4px">Hantar melalui</label><div class="seg" style="margin:0"><button id="chWa" class="${qCh==="wa"?"on":""}" onclick="qCh='wa';renderPartner()">💬 WhatsApp</button><button id="chSms" class="${qCh==="sms"?"on":""}" onclick="qCh='sms';renderPartner()">✉️ SMS (tanpa data)</button></div></div>
   <h2 class="sec">Kongsi lokasi langsung</h2>
   <div class="card"><b>Sementara Fasa 2 — guna WhatsApp Live Location:</b><ol style="padding-left:20px;margin:8px 0"><li>Buka chat pasangan di WhatsApp</li><li>Tekan 📎 → <b>Lokasi</b> → <b>Kongsi lokasi langsung</b></li><li>Pilih tempoh <b>8 jam</b></li></ol><div class="mut">Lakukan setiap pagi. Pastikan WhatsApp dibenarkan guna lokasi "Sentiasa".</div>${s.partnerPhone?`<a class="btn wa blk" style="margin-top:10px" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">Buka chat WhatsApp</a>`:""}</div>
   <div class="card" style="border-style:dashed"><span class="pill y">Fasa 2</span><h3 style="margin-top:8px">Akan datang</h3><div class="mut">Gandingan telefon (kod/QR), peta lokasi langsung pasangan dalam app, jarak &amp; arah ke pasangan, paras bateri, dan SOS berbunyi di telefon pasangan.</div></div>`;
 }
-async function quickMsg(i){let tx=QMSG[i];if($("#qLoc").checked)tx+=`\n📍 ${await locText()}`;shareText(tx,true)}
+let qCh="wa";
+async function quickMsg(i){let tx=QMSG[i];const loc=$("#qLoc").checked;if(loc)tx+=`\n📍 ${await locText()}`;if(qCh==="sms")sendSMS(stripEmoji(tx).replace(/\n\s*/," Lokasi: "));else shareText(tx,true)}
 
 /* ===================== APPS ===================== */
 let appsEdit=false;
@@ -740,6 +749,28 @@ function saveApp(){
 function delApp(id){if(!confirm("Buang app ini daripada senarai?"))return;S.apps=S.apps.filter(x=>x.id!==id);save();renderApps()}
 function moveApp(i,d){const j=i+d;if(j<0||j>=S.apps.length)return;[S.apps[i],S.apps[j]]=[S.apps[j],S.apps[i]];save();renderApps()}
 
+/* ===================== OFFLINE MAPS ===================== */
+const OMAPS=[
+{n:"Makkah",d:"Masjidil Haram, Mina, Muzdalifah, Arafah",ic:"🕋",q:"Makkah Saudi Arabia",ll:"21.4225,39.8262"},
+{n:"Madinah",d:"Masjid Nabawi, Quba', Uhud, Baqi'",ic:"🕌",q:"Madinah Saudi Arabia",ll:"24.4672,39.6111"},
+{n:"Taif",d:"Bandar Taif & laluan pergunungan",ic:"⛰️",q:"Taif Saudi Arabia",ll:"21.2703,40.4158"},
+{n:"Jeddah",d:"Lapangan terbang & bandar Jeddah",ic:"✈️",q:"Jeddah Saudi Arabia",ll:"21.5433,39.1728"}
+];
+function openOfflineMaps(){
+  openModal(`${mhead("🗺️ Peta Luar Talian")}
+  <div class="mut" style="margin-bottom:10px">Muat turun peta Google Maps <b>sebelum berangkat</b> (guna WiFi). Selepas itu, Google Maps boleh memaparkan peta, mencari tempat &amp; memandu arah walaupun tanpa internet.</div>
+  ${OMAPS.map((m,i)=>`<div class="card" style="margin:8px 0"><div class="row"><div style="font-size:30px">${m.ic}</div><div class="grow"><b>${m.n}</b><div class="mut" style="font-size:13px">${m.d}</div></div><button class="btn pri sm" onclick="openMapArea(${i})">Buka</button></div><label class="ck" style="border:0;padding:6px 0 0"><input type="checkbox" ${S.check["omap_"+i]?"checked":""} onchange="S.check['omap_${i}']=this.checked;save()"><span style="font-size:14px">Sudah dimuat turun</span></label></div>`).join("")}
+  <div class="card"><h3 style="font-size:16px">Cara muat turun (dalam Google Maps)</h3>
+  <ol style="padding-left:20px;margin:6px 0">
+  <li>Tekan <b>Buka</b> di atas — Google Maps memaparkan kad bandar tersebut.</li>
+  <li>Leret kad itu ke atas, tekan <b>⋮</b> (tiga titik) di penjuru atas kanan.</li>
+  <li>Pilih <b>Muat turun peta luar talian</b> (<i>Download offline map</i>).</li>
+  <li>Laraskan kotak biru supaya meliputi seluruh kawasan yang diperlukan → tekan <b>Muat turun</b>.</li>
+  </ol>
+  <div class="mut" style="font-size:13px">💡 Jika pilihan itu tiada: tekan gambar profil anda (atas kanan) → <b>Peta luar talian</b> → <b>Pilih peta anda sendiri</b>.<br>💡 Makkah &amp; Taif (±70 km) boleh dimuatkan dalam satu kotak jika dizum keluar sedikit.<br>💡 Setiap kawasan ±100–400 MB. Peta luar talian luput selepas ±1 tahun jika tidak dikemas kini.</div></div>`);
+}
+function openMapArea(i){const m=OMAPS[i];window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.q)}`,"_blank")}
+
 /* ===================== EMERGENCY ===================== */
 function renderEmerg(){
   const s=S.settings;
@@ -771,7 +802,7 @@ function renderSettings(){
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.2 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.3 · Fasa 1</div>`;
 }
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
