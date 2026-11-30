@@ -256,7 +256,7 @@ body.light .doa .rm{color:#8a6d12}
   </div>
   <div class="row" style="margin:22px 4px 4px"><h2 class="sec grow" style="margin:0">Apps Penting</h2><a href="#" onclick="go('apps');return false" style="font-size:14px;font-weight:700">Urus →</a></div>
   <div class="apps" id="hApps" style="margin-top:8px"></div>
-  <h2 class="sec">Pasangan</h2>
+  <h2 class="sec">Waris Utama</h2>
   <div class="card" id="hPartner"></div>
 </section>
 
@@ -299,14 +299,14 @@ body.light .doa .rm{color:#8a6d12}
   <div class="menu" style="margin-top:8px">
     <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
-    <button class="tile" onclick="go('pasangan')"><span class="ic">💑</span>Kami Berdua</button>
+    <button class="tile" onclick="go('pasangan')"><span class="ic">👨‍👩‍👧</span>Waris</button>
     <button class="tile" onclick="go('apps')"><span class="ic">📲</span>Apps Penting</button>
     <button class="tile" onclick="openOfflineMaps()"><span class="ic">🗺️</span>Peta Offline</button>
     <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.3 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.4 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -418,7 +418,7 @@ function roundBlock(i){return `<div class="hint" style="margin:10px 0"><b>🤲 D
 const STEPS=[
 {id:"siap",t:"Persediaan Ihram",s:"Sebelum sampai miqat",n:["Mandi sunat ihram; potong kuku, rambut & bulu <b>sebelum</b> berniat.","Lelaki: dua helai kain ihram tidak berjahit, kepala terbuka, sandal yang menampakkan buku lali & jari.","Wanita: pakaian menutup aurat; muka & tapak tangan terbuka (tiada purdah/sarung tangan).","Wangian pada badan sebelum niat dibenarkan (bukan pada kain ihram).","Jika terbang terus ke Jeddah: pakai ihram di Malaysia/sebelum naik pesawat."],d:[]},
 {id:"niat",t:"Niat & Talbiah",s:"Di miqat — Qarnul Manazil/Yalamlam (dalam pesawat) atau Bir Ali",n:["Berniat apabila sampai/hampir miqat — anak kapal biasanya membuat pengumuman.","Sertakan <b>niat bersyarat</b> sebagai langkah berjaga-jaga (rujuk mutawwif).","Solat sunat ihram 2 rakaat jika berpeluang (cth: di Masjid Bir Ali).","Larangan ihram bermula sebaik sahaja berniat — rujuk <b>13 Larangan Ihram</b> di bawah."],d:["niat","niat2","bersyarat","talbiah"]},
-{id:"masuk",t:"Masuk Masjidil Haram",s:"Kaki kanan dahulu",n:["Simpan nombor pintu masuk (tab <b>Lokasi</b>) & ambil gambar papan pintu.","Tetapkan titik pertemuan dengan pasangan <b>sebelum</b> mula tawaf.","Pastikan berwuduk."],d:["masukHaram","kaabah"]},
+{id:"masuk",t:"Masuk Masjidil Haram",s:"Kaki kanan dahulu",n:["Simpan nombor pintu masuk (tab <b>Lokasi</b>) & ambil gambar papan pintu.","Tetapkan titik pertemuan dengan peneman/kumpulan <b>sebelum</b> mula tawaf.","Pastikan berwuduk."],d:["masukHaram","kaabah"]},
 {id:"tawaf",t:"Tawaf 7 Pusingan",s:"Mula & tamat di garisan Hajar Aswad (lampu hijau)",n:["Syarat sah: suci daripada hadas & najis, tutup aurat, Kaabah di sebelah kiri, bermula & berakhir di garisan Hajar Aswad, di luar Hijir Ismail, 7 pusingan lengkap, di dalam masjid.","Lelaki: buka bahu kanan (<i>idtiba'</i>) sepanjang tawaf; berjalan cepat langkah pendek (<i>ramal</i>) pada 3 pusingan pertama jika tidak sesak.","Berhenti talbiah apabila mula tawaf.","Urutan setiap pusingan: <b>istilam</b> di garisan Hajar Aswad → <b>doa Multazam</b> ketika melalui Multazam (antara Hajar Aswad &amp; pintu Kaabah) → <b>zikir pusingan</b> hingga Rukun Yamani → <i>Rabbanā ātinā…</i> hingga kembali ke Hajar Aswad.","Bacaan tidak wajib dihafal — boleh juga berzikir, berselawat atau berdoa dalam bahasa sendiri.","Jika wuduk terbatal kerana bersentuhan dalam kesesakan, ramai ulama membenarkan bertaklid mazhab lain — rujuk mutawwif.","Gunakan tab <b>Kira</b> — bacaan setiap pusingan dipaparkan automatik."],d:["niatTawaf","istilam","rabbana"],rounds:"tawaf"},
 {id:"solat",t:"Multazam & Solat Sunat Tawaf",s:"Selepas 7 pusingan",n:["Lelaki tutup semula bahu kanan.","Berdoa di Multazam jika dapat menghampirinya; jika sesak, berdoa menghadapnya dari jauh.","Solat sunat tawaf 2 rakaat. Rakaat 1: al-Fatihah + al-Kafirun. Rakaat 2: al-Fatihah + al-Ikhlas."],d:["multazam","niatSolatTawaf","maqam"]},
 {id:"zamzam",t:"Minum Air Zamzam",s:"Sebelum ke Mas'a (tempat sa'ie)",n:["Minum sambil berdiri menghadap kiblat dan berdoa.","Kemudian ke Bukit Safa untuk sa'ie (ikut papan tanda 'Safa')."],d:["zamzam"]},
@@ -439,10 +439,10 @@ const CHECK=[
 {id:"dok",t:"📄 Dokumen",i:["Pasport (sah lebih 6 bulan)","Visa umrah","Permit umrah dalam aplikasi Nusuk","Tiket penerbangan","Insurans perjalanan","Salinan dokumen (cetak + gambar dalam app)","Kad/sijil vaksin meningokokal"]},
 {id:"kes",t:"💊 Kesihatan",i:["Vaksin meningokokal ACYW","Vaksin influenza","Ubat harian mencukupi + lebihan","Pelitup muka","Plaster lepuh & krim kaki","Ubat batuk, selsema, demam & cirit-birit","Gula-gula pelega tekak"]},
 {id:"pak",t:"🧳 Pakaian & Kelengkapan",i:["Kain ihram 2 pasang + tali pinggang ihram","Sandal/kasut selesa (sudah biasa dipakai)","Jaket nipis (malam Madinah sejuk)","Beg kasut kecil","Beg sandang/pinggang","Sejadah ringan","Botol air boleh lipat","Payung kecil","Kaunter tasbih / jari","Sabun & syampu tanpa wangian (untuk waktu ihram)"]},
-{id:"dig",t:"📱 Digital",i:["Aplikasi Nusuk dipasang & boleh log masuk","eSIM / roaming diaktifkan","Peta offline Makkah, Madinah, Taif & Jeddah (Lagi → Peta Offline)","Powerbank + kabel","Nombor mutawwif & ketua kumpulan disimpan","App Umrah Kami dipasang di kedua-dua telefon","Tetapan app dilengkapkan (nama, pasangan, mutawwif)"]},
+{id:"dig",t:"📱 Digital",i:["Aplikasi Nusuk dipasang & boleh log masuk","eSIM / roaming diaktifkan","Peta offline Makkah, Madinah, Taif & Jeddah (Lagi → Peta Offline)","Powerbank + kabel","Nombor mutawwif & ketua kumpulan disimpan","App Umrah Kami dipasang (juga di telefon peneman, jika ada)","Tetapan app dilengkapkan (nama, waris, mutawwif)","Maklumat kecemasan di skrin kunci telefon (Tetapan telefon → Keselamatan & kecemasan)"]},
 {id:"wang",t:"💵 Kewangan",i:["Wang Riyal tunai secukupnya","Kad debit multi-mata wang"]},
 {id:"ihram",t:"🕋 Hari Ihram",i:["Mandi sunat ihram","Potong kuku & rambut","Pakai ihram sebelum naik pesawat (jika terus ke Jeddah)","Peka pengumuman miqat","Hafal/simpan lafaz niat & talbiah"]},
-{id:"hari",t:"☀️ Setiap Hari (boleh set semula)",daily:true,i:["Kad hotel dalam dompet","Telefon bercas penuh + powerbank","Botol air","Beg kasut","Ubat & pelitup muka","Pintu masuk & titik pertemuan disimpan dalam app","Beritahu pasangan ke mana hendak pergi"]}
+{id:"hari",t:"☀️ Setiap Hari (boleh set semula)",daily:true,i:["Kad hotel dalam dompet","Telefon bercas penuh + powerbank","Botol air","Beg kasut","Ubat & pelitup muka","Pintu masuk & titik pertemuan disimpan dalam app","Beritahu peneman/waris ke mana hendak pergi"]}
 ];
 
 const APPS_DEF=[
@@ -461,7 +461,7 @@ const TYPE2CAT={hotel:"Hotel",pintu:"Pintu",temu:"Pertemuan",lain:"Lain-lain"};
 
 /* ===================== STATE ===================== */
 const LS="umrahkami_v1";
-const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
+const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
@@ -497,7 +497,7 @@ function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geo
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
-const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Kami Berdua","Keselamatan pasangan"],kecemasan:["Kecemasan","Nombor penting"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
 const NAVOF={apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
@@ -522,9 +522,9 @@ function renderHome(){
   $("#hProg").style.width=(done/STEPS.length*100)+"%";$("#hProgTx").textContent=done+"/"+STEPS.length;
   const nx=STEPS.find(x=>!S.steps[x.id]);
   $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
-  $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon pasangan &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
+  $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon waris utama &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
   $("#hApps").innerHTML=S.apps.slice(0,8).map(appTile).join("");
-  $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">💑</div><div class="grow"><b>${esc(s.partnerName||"Pasangan")}</b><div class="mut">${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div><div class="mut" style="margin-top:8px">🔜 Lokasi langsung dalam app — Fasa 2.</div>`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan pasangan</a></div>`;
+  $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">👤</div><div class="grow"><b>${utamaLabel()}</b><div class="mut">${utamaSub()}${utamaSub()?" · ":""}${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div>${S.waris.length?`<div class="mut" style="margin-top:8px">+ ${S.waris.length} waris lain disimpan</div>`:""}`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan waris utama</a></div>`;
 }
 
 /* ===================== GUIDE ===================== */
@@ -646,10 +646,11 @@ function openLost(){
     <div class="len">I am an Umrah pilgrim from <b>Malaysia</b> and I am lost.<br>Please help me get to my hotel.</div>
     ${s.name?`<div class="big">${esc(s.name)}</div>`:""}
     <div class="hotel">${h?`<div style="font-size:13px;color:#666">HOTEL / فندق</div>${h.nameAr?`<div class="har">${esc(h.nameAr)}</div>`:""}<div class="big">${esc(h.name)}</div>${h.addr?`<div style="margin-top:4px">${esc(h.addr)}</div>`:""}${h.room?`<div style="margin-top:4px">Room / غرفة: <b>${esc(h.room)}</b></div>`:""}`:`<div style="color:#b00">Hotel belum disimpan — tambah di tab Lokasi</div>`}</div>
-    ${s.mutawwifPhone?`<div class="hotel"><div style="font-size:13px;color:#666">GROUP LEADER / المرشد</div><div class="big">${esc(s.mutawwifName||"Mutawwif")}</div><div class="big">${esc(s.mutawwifPhone)}</div></div>`:""}
-    ${s.partnerPhone?`<div class="hotel"><div style="font-size:13px;color:#666">FAMILY / العائلة</div><div class="big">${esc(s.partnerName||"")} ${esc(s.partnerPhone)}</div></div>`:""}
+    ${s.mutawwifPhone?`<div class="hotel"><div style="font-size:13px;color:#666">GROUP LEADER / المرشد</div><div class="big">${esc(s.mutawwifName||"Mutawwif")}</div><div class="big" dir="ltr">${esc(s.mutawwifPhone)}</div></div>`:""}
+    ${allWaris().length?`<div class="hotel"><div style="font-size:13px;color:#666">FAMILY / العائلة</div>${allWaris().sort((a,b)=>(a.where==="sini"?0:1)-(b.where==="sini"?0:1)).map(w=>`<div style="margin:6px 0"><div class="big" dir="ltr">${esc(intlNum(w.p))}</div><div>${esc(w.n)}${w.rel?` (${esc(w.rel)})`:""} · ${w.where==="sini"?"in Saudi Arabia":"in Malaysia"}</div></div>`).join("")}</div>`:""}
+    ${s.medical?`<div class="hotel" style="text-align:left"><div style="font-size:13px;color:#666;text-align:center">MEDICAL / معلومات طبية</div><div>${esc(s.medical)}</div></div>`:""}
   </div>
-  <div class="btns" style="margin-top:12px">${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 Pasangan</a>`:""}</div>
+  <div class="btns" style="margin-top:12px">${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 ${utamaLabel()}</a>`:""}</div>
   ${h&&h.lat?`<button class="btn pri blk" style="margin-top:8px" onclick="history.back();setTimeout(()=>navTo('${h.id}'),150)">🧭 Pandu ke hotel</button>`:""}`,true);
 }
 
@@ -659,18 +660,19 @@ async function shareMyLoc(){const l=await locText();shareText(`📍 Lokasi ${S.s
 function openSOS(){
   const s=S.settings;
   openModal(`${mhead("🚨 Kecemasan")}
-  <div class="mut" style="margin:0 2px 8px">Hantar mesej kecemasan + pautan lokasi GPS kepada <b>${esc(s.partnerName||"pasangan")}</b>:</div>
+  <div class="mut" style="margin:0 2px 8px">Hantar mesej kecemasan + pautan lokasi GPS kepada waris utama, <b>${utamaLabel()}</b>:</div>
   <div class="btns"><button class="btn red" style="min-height:64px;font-size:18px" onclick="sendSOS('wa')">🆘 SOS WhatsApp</button><button class="btn red" style="min-height:64px;font-size:18px" onclick="sendSOS('sms')">🆘 SOS SMS</button></div>
   <div class="mut" style="margin:6px 2px 12px">💡 Tiada data internet? Guna <b>SMS</b> — berfungsi melalui talian telefon biasa (roaming mesti aktif). Caj SMS roaming mungkin dikenakan.</div>
-  <div class="btns">${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 ${esc(s.partnerName||"Pasangan")}</a>`:""}${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}</div>
+  <div class="btns">${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 ${utamaLabel()}</a>`:""}${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}</div>
+  ${S.waris.length?`<div class="btns" style="margin-top:8px">${S.waris.map(w=>`<a class="btn sm" href="tel:${phoneClean(w.p)}">📞 ${esc(w.n)}</a>`).join("")}</div>`:""}
   <div class="btns" style="margin-top:8px"><a class="btn" href="tel:911">📞 911 Kecemasan</a><a class="btn" href="tel:997">🚑 997</a></div>
   <button class="btn blk" style="margin-top:8px" onclick="history.back();setTimeout(openLost,150)">🪪 Kad Saya Sesat</button>
-  ${!s.partnerPhone?`<div class="card" style="border-color:var(--gold)">Telefon pasangan belum ditetapkan. <a href="#" onclick="history.back();setTimeout(()=>go('tetapan'),150);return false">Tetapkan</a></div>`:""}`);
+  ${!s.partnerPhone?`<div class="card" style="border-color:var(--gold)">Telefon waris utama belum ditetapkan. <a href="#" onclick="history.back();setTimeout(()=>go('tetapan'),150);return false">Tetapkan</a></div>`:""}`);
 }
 async function sendSOS(via){const l=await locText();vib([200,100,200]);
   if(via==="sms"){sendSMS(`SOS! ${S.settings.name||"Saya"} perlukan bantuan SEGERA. Lokasi (${fmtT(Date.now())}): ${l}`);return}
   shareText(`🆘 SOS! ${S.settings.name||"Saya"} perlukan bantuan SEGERA.\nLokasi (${fmtT(Date.now())}): ${l}`,true)}
-function sendSMS(tx){const p=S.settings.partnerPhone;if(!p){toast("Telefon pasangan belum ditetapkan");return}location.href=`sms:+${waNum(p)}?body=${encodeURIComponent(tx)}`}
+function sendSMS(tx){const p=S.settings.partnerPhone;if(!p){toast("Telefon waris utama belum ditetapkan");return}location.href=`sms:+${waNum(p)}?body=${encodeURIComponent(tx)}`}
 function stripEmoji(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu,"").replace(/\s+\n/g,"\n").trim()}
 
 /* ===================== CHECKLIST ===================== */
@@ -701,14 +703,15 @@ const QMSG=["✅ Saya dah sampai titik pertemuan","⏳ Tunggu saya, sekejap lagi
 function renderPartner(){
   const s=S.settings;
   $("#partnerBox").innerHTML=`
-  <div class="hero" style="margin-top:8px"><div class="greet">Pasangan</div><div class="nm">${esc(s.partnerName||"Belum ditetapkan")}</div><div style="font-size:14px">${esc(s.partnerPhone||"")}</div>${s.partnerPhone?`<div class="btns" style="margin-top:10px"><a class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">WhatsApp</a></div>`:`<button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Tetapkan pasangan</button>`}</div>
-  <h2 class="sec">Mesej pantas</h2>
+  <div class="hero" style="margin-top:8px"><div class="greet">Waris utama · penerima SOS</div><div class="nm">${s.partnerPhone?utamaLabel():"Belum ditetapkan"}</div><div style="font-size:14px">${utamaSub()}${s.partnerPhone?`<br>${esc(s.partnerPhone)}`:""}</div>${s.partnerPhone?`<div class="btns" style="margin-top:10px"><a class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">WhatsApp</a></div>`:`<button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Tetapkan waris utama</button>`}</div>
+  <h2 class="sec">Mesej pantas kepada waris utama</h2>
   <div class="card">${QMSG.map((m,i)=>`<button class="btn blk" style="justify-content:flex-start;margin:5px 0" onclick="quickMsg(${i})">${m}</button>`).join("")}
   <label class="ck" style="border:0"><input type="checkbox" id="qLoc" checked><span>Sertakan lokasi saya</span></label>
   <label class="f" style="margin-top:4px">Hantar melalui</label><div class="seg" style="margin:0"><button id="chWa" class="${qCh==="wa"?"on":""}" onclick="qCh='wa';renderPartner()">💬 WhatsApp</button><button id="chSms" class="${qCh==="sms"?"on":""}" onclick="qCh='sms';renderPartner()">✉️ SMS (tanpa data)</button></div></div>
+  <h2 class="sec">Waris lain</h2>
+  <div class="card">${S.waris.length?S.waris.map(w=>`<div class="ck"><span><b>${esc(w.n)}</b><br><span class="mut">${[w.rel,WHERE[w.where]].filter(Boolean).map(esc).join(" · ")} · ${esc(w.p)}</span></span><a class="btn grn sm" href="tel:${phoneClean(w.p)}">📞</a></div>`).join(""):`<div class="mut">Tiada. Waris lain dipaparkan pada Kad Saya Sesat supaya orang yang menemui anda boleh menghubungi mereka.</div>`}<button class="btn sm" style="margin-top:10px" onclick="warisForm()">➕ Tambah waris</button></div>
   <h2 class="sec">Kongsi lokasi langsung</h2>
-  <div class="card"><b>Sementara Fasa 2 — guna WhatsApp Live Location:</b><ol style="padding-left:20px;margin:8px 0"><li>Buka chat pasangan di WhatsApp</li><li>Tekan 📎 → <b>Lokasi</b> → <b>Kongsi lokasi langsung</b></li><li>Pilih tempoh <b>8 jam</b></li></ol><div class="mut">Lakukan setiap pagi. Pastikan WhatsApp dibenarkan guna lokasi "Sentiasa".</div>${s.partnerPhone?`<a class="btn wa blk" style="margin-top:10px" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">Buka chat WhatsApp</a>`:""}</div>
-  <div class="card" style="border-style:dashed"><span class="pill y">Fasa 2</span><h3 style="margin-top:8px">Akan datang</h3><div class="mut">Gandingan telefon (kod/QR), peta lokasi langsung pasangan dalam app, jarak &amp; arah ke pasangan, paras bateri, dan SOS berbunyi di telefon pasangan.</div></div>`;
+  <div class="card"><b>Guna WhatsApp Live Location:</b><ol style="padding-left:20px;margin:8px 0"><li>Buka chat waris (atau kumpulan WhatsApp keluarga)</li><li>Tekan 📎 → <b>Lokasi</b> → <b>Kongsi lokasi langsung</b></li><li>Pilih tempoh <b>8 jam</b></li></ol><div class="mut">Lakukan setiap pagi. Pastikan WhatsApp dibenarkan guna lokasi "Sentiasa". Berguna juga untuk waris di Malaysia memantau anda.</div>${s.partnerPhone?`<a class="btn wa blk" style="margin-top:10px" target="_blank" href="https://wa.me/${waNum(s.partnerPhone)}">Buka chat waris utama</a>`:""}</div>`;
 }
 let qCh="wa";
 async function quickMsg(i){let tx=QMSG[i];const loc=$("#qLoc").checked;if(loc)tx+=`\n📍 ${await locText()}`;if(qCh==="sms")sendSMS(stripEmoji(tx).replace(/\n\s*/," Lokasi: "));else shareText(tx,true)}
@@ -749,6 +752,22 @@ function saveApp(){
 function delApp(id){if(!confirm("Buang app ini daripada senarai?"))return;S.apps=S.apps.filter(x=>x.id!==id);save();renderApps()}
 function moveApp(i,d){const j=i+d;if(j<0||j>=S.apps.length)return;[S.apps[i],S.apps[j]]=[S.apps[j],S.apps[i]];save();renderApps()}
 
+/* ===================== WARIS ===================== */
+const RELS=["Pasangan","Anak","Ibu / Bapa","Adik-beradik","Saudara","Rakan","Lain-lain"];
+const WHERE={sini:"Bersama di Tanah Suci",my:"Di Malaysia"};
+function utamaLabel(){const s=S.settings;return esc(s.partnerName||"Waris utama")}
+function utamaSub(){const s=S.settings;return [s.partnerRel,WHERE[s.partnerWhere]].filter(Boolean).map(esc).join(" · ")}
+function intlNum(p){p=String(p||"").trim();return p.startsWith("+")?p:"+"+waNum(p)}
+function allWaris(){const s=S.settings;const a=[];if(s.partnerPhone)a.push({n:s.partnerName||"Waris utama",rel:s.partnerRel,p:s.partnerPhone,where:s.partnerWhere,utama:1});return a.concat(S.waris||[])}
+function warisForm(i){const w=i!=null?S.waris[i]:{n:"",rel:"",p:"",where:"my"};
+  openModal(`${mhead(i!=null?"Kemaskini waris":"Tambah waris")}
+  <label class="f">Nama</label><input class="i" id="wN" value="${esc(w.n)}">
+  <label class="f">Hubungan</label><select class="i" id="wR"><option value="">—</option>${RELS.map(r=>`<option ${r===w.rel?"selected":""}>${r}</option>`).join("")}</select>
+  <label class="f">Telefon</label><input class="i" id="wP" type="tel" value="${esc(w.p)}" placeholder="cth: 0123456789 atau +966…">
+  <label class="f">Lokasi</label><select class="i" id="wW">${Object.entries(WHERE).map(([k,v])=>`<option value="${k}" ${k===w.where?"selected":""}>${v}</option>`).join("")}</select>
+  <div class="btns" style="margin-top:14px"><button class="btn pri" onclick="saveWaris(${i??"null"})">💾 Simpan</button>${i!=null?`<button class="btn red" onclick="if(confirm('Padam waris ini?')){S.waris.splice(${i},1);save();history.back();renderSettings()}">🗑️ Padam</button>`:""}</div>`)}
+function saveWaris(i){const w={n:$("#wN").value.trim(),rel:$("#wR").value,p:$("#wP").value.trim(),where:$("#wW").value};if(!w.n||!w.p){toast("Isi nama dan telefon");return}if(i==null)S.waris.push(w);else S.waris[i]=w;save();history.back();setTimeout(()=>render(cur),120);toast("Waris disimpan ✓")}
+
 /* ===================== OFFLINE MAPS ===================== */
 const OMAPS=[
 {n:"Makkah",d:"Masjidil Haram, Mina, Muzdalifah, Arafah",ic:"🕋",q:"Makkah Saudi Arabia",ll:"21.4225,39.8262"},
@@ -776,8 +795,9 @@ function renderEmerg(){
   const s=S.settings;
   const row=(n,p,i)=>`<div class="ck"><span><b>${esc(n)}</b><br><span class="mut">${esc(p)}</span></span><a class="btn grn sm" href="tel:${phoneClean(p)}">📞</a>${i!=null?`<button class="x" onclick="delContact(${i})">✕</button>`:""}</div>`;
   $("#emergBox").innerHTML=`
-  <div class="card"><h3>Kumpulan &amp; keluarga</h3>
-  ${s.partnerPhone?row(s.partnerName||"Pasangan",s.partnerPhone):""}
+  <div class="card"><h3>Waris &amp; kumpulan</h3>
+  ${s.partnerPhone?row("Waris utama: "+(s.partnerName||""),s.partnerPhone):""}
+  ${S.waris.map(w=>row(`${w.n}${w.rel?" ("+w.rel+")":""}`,w.p)).join("")}
   ${s.mutawwifPhone?row("Mutawwif: "+(s.mutawwifName||""),s.mutawwifPhone):""}
   ${s.leaderPhone?row("Ketua kumpulan",s.leaderPhone):""}
   ${!s.partnerPhone&&!s.mutawwifPhone?`<div class="mut">Isi di <a href="#" onclick="go('tetapan');return false">Tetapan</a>.</div>`:""}</div>
@@ -796,13 +816,17 @@ function renderSettings(){
   $("#setBox").innerHTML=`
   <div class="card"><h3>Maklumat saya</h3>${f("name","Nama penuh","cth: Muhamad Fadhil")}
   <label class="f">Jantina (untuk teks Kad Saya Sesat)</label><select class="i" onchange="S.settings.gender=this.value;save()"><option value="L" ${s.gender==="L"?"selected":""}>Lelaki</option><option value="P" ${s.gender==="P"?"selected":""}>Perempuan</option></select></div>
-  <div class="card"><h3>Pasangan</h3>${f("partnerName","Nama pasangan","cth: Isteri / Suami")}${f("partnerPhone","Telefon pasangan (WhatsApp)","cth: 0123456789","tel")}</div>
+  <div class="card"><h3>Waris utama</h3><div class="mut">Penerima SOS, mesej pantas &amp; kongsi lokasi. Pilih orang yang paling cepat boleh membantu — sebaiknya yang bersama di Tanah Suci.</div>${f("partnerName","Nama","")}
+  <label class="f">Hubungan</label><select class="i" onchange="S.settings.partnerRel=this.value;save()"><option value="">—</option>${RELS.map(r=>`<option ${r===s.partnerRel?"selected":""}>${r}</option>`).join("")}</select>
+  ${f("partnerPhone","Telefon (WhatsApp)","cth: 0123456789 atau +966…","tel")}
+  <label class="f">Lokasi</label><select class="i" onchange="S.settings.partnerWhere=this.value;save()">${Object.entries(WHERE).map(([k,v])=>`<option value="${k}" ${k===s.partnerWhere?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div class="card"><h3>Waris lain</h3><div class="mut">Dipaparkan pada Kad Saya Sesat &amp; halaman Kecemasan — supaya orang yang menemui anda dapat menghubungi keluarga.</div>${S.waris.map((w,i)=>`<div class="ck"><span><b>${esc(w.n)}</b><br><span class="mut">${[w.rel,WHERE[w.where]].filter(Boolean).map(esc).join(" · ")} · ${esc(w.p)}</span></span><button class="btn sm" onclick="warisForm(${i})">✏️</button></div>`).join("")}<button class="btn sm" style="margin-top:10px" onclick="warisForm()">➕ Tambah waris</button></div>
   <div class="card"><h3>Kumpulan</h3>${f("agency","Agensi","Nama agensi umrah")}${f("mutawwifName","Nama mutawwif","")}${f("mutawwifPhone","Telefon mutawwif","+966… / 01…","tel")}${f("leaderPhone","Telefon ketua kumpulan","","tel")}</div>
   <div class="card"><h3>Paparan</h3><label class="f">Saiz tulisan Arab: <b id="arSz">${s.fontAr}px</b></label><input type="range" min="22" max="46" value="${s.fontAr}" style="width:100%" oninput="S.settings.fontAr=+this.value;applyTheme();$('#arSz').textContent=this.value+'px'" onchange="save()">
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.3 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.4 · Fasa 1</div>`;
 }
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
