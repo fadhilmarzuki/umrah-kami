@@ -166,6 +166,20 @@ body.light .doa .rm{color:#8a6d12}
 .app:active{transform:scale(.95)}
 .app .del{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:13px;display:none}
 .apps.edit .app .del{display:block}
+/* Itinerary */
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:10px 0;position:relative}
+.day.today{border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.12)}
+.day.past{opacity:.55}
+.day .dh{display:flex;align-items:center;gap:10px}
+.day .dn{width:46px;height:46px;border-radius:14px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.day .dn b{font-size:18px;color:var(--gold)}.day .dn small{font-size:10px;color:var(--mut);font-weight:700}
+.day.today .dn{background:var(--gold)}.day.today .dn b,.day.today .dn small{color:#1a1405}
+.day h4{margin:0;font-size:16px;line-height:1.3}
+.day ul{margin:8px 0 0;padding-left:20px}.day li{margin:3px 0;font-size:15px}
+.day .meal{font-size:12px;color:var(--mut);margin-top:6px}
+.place-pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;color:#fff;margin-right:4px}
+.pdfpages img{width:100%;display:block;margin:0 0 8px;border-radius:6px;background:#fff}
+.zoomwrap{overflow:auto;-webkit-overflow-scrolling:touch}
 /* Menu grid */
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu .tile{min-height:110px;font-size:15px}
@@ -177,7 +191,7 @@ body.light .doa .rm{color:#8a6d12}
 #modal.full .sheet{max-height:100vh;height:100vh;border-radius:0}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.mh h3{flex:1;margin:0;font-size:20px}
+.mh h3{flex:1;margin:0;font-size:20px;word-break:break-word;min-width:0}
 .xbtn{background:var(--card2);border:0;border-radius:50%;width:40px;height:40px;font-size:20px}
 
 /* Navigator */
@@ -242,6 +256,7 @@ body.light .doa .rm{color:#8a6d12}
     <div class="prog"><i id="hProg" style="width:0"></i></div>
     <div style="margin-top:12px;font-size:15px" id="hNext"></div>
   </div>
+  <div id="hItin"></div>
   <div id="hSetup"></div>
   <div class="tiles">
     <button class="tile" onclick="quickPlace('hotel')"><span class="ic">🏨</span>Ke Hotel</button>
@@ -300,13 +315,14 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
     <button class="tile" onclick="go('pasangan')"><span class="ic">👨‍👩‍👧</span>Waris</button>
+    <button class="tile" onclick="go('itin')"><span class="ic">🗓️</span>Itinerari</button>
     <button class="tile" onclick="go('apps')"><span class="ic">📲</span>Apps Penting</button>
     <button class="tile" onclick="openOfflineMaps()"><span class="ic">🗺️</span>Peta Offline</button>
     <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.4 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.5 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -323,6 +339,9 @@ body.light .doa .rm{color:#8a6d12}
 
 <!-- ============ PARTNER ============ -->
 <section class="page" id="p-pasangan"><div id="partnerBox"></div></section>
+
+<!-- ============ ITINERARY ============ -->
+<section class="page" id="p-itin"><div id="itinBox"></div></section>
 
 <!-- ============ APPS ============ -->
 <section class="page" id="p-apps"><div id="appsBox"></div></section>
@@ -417,7 +436,7 @@ function roundBlock(i){return `<div class="hint" style="margin:10px 0"><b>🤲 D
 
 const STEPS=[
 {id:"siap",t:"Persediaan Ihram",s:"Sebelum sampai miqat",n:["Mandi sunat ihram; potong kuku, rambut & bulu <b>sebelum</b> berniat.","Lelaki: dua helai kain ihram tidak berjahit, kepala terbuka, sandal yang menampakkan buku lali & jari.","Wanita: pakaian menutup aurat; muka & tapak tangan terbuka (tiada purdah/sarung tangan).","Wangian pada badan sebelum niat dibenarkan (bukan pada kain ihram).","Jika terbang terus ke Jeddah: pakai ihram di Malaysia/sebelum naik pesawat."],d:[]},
-{id:"niat",t:"Niat & Talbiah",s:"Di miqat — Qarnul Manazil/Yalamlam (dalam pesawat) atau Bir Ali",n:["Berniat apabila sampai/hampir miqat — anak kapal biasanya membuat pengumuman.","Sertakan <b>niat bersyarat</b> sebagai langkah berjaga-jaga (rujuk mutawwif).","Solat sunat ihram 2 rakaat jika berpeluang (cth: di Masjid Bir Ali).","Larangan ihram bermula sebaik sahaja berniat — rujuk <b>13 Larangan Ihram</b> di bawah."],d:["niat","niat2","bersyarat","talbiah"]},
+{id:"niat",t:"Niat & Talbiah",s:"Di miqat — Qarnul Manazil/Yalamlam (dalam pesawat) atau Bir Ali",n:["Berniat apabila sampai/hampir miqat — anak kapal biasanya membuat pengumuman.","Sertakan <b>niat bersyarat</b> sebagai langkah berjaga-jaga (rujuk mutawwif).","Solat sunat ihram 2 rakaat jika berpeluang (cth: di Masjid Bir Ali).","Umrah kedua dan seterusnya dari Makkah: keluar ke miqat di luar Tanah Haram (cth: Tan'im, Ji'ranah, Hudaibiyah) untuk berihram & berniat.","Larangan ihram bermula sebaik sahaja berniat — rujuk <b>13 Larangan Ihram</b> di bawah."],d:["niat","niat2","bersyarat","talbiah"]},
 {id:"masuk",t:"Masuk Masjidil Haram",s:"Kaki kanan dahulu",n:["Simpan nombor pintu masuk (tab <b>Lokasi</b>) & ambil gambar papan pintu.","Tetapkan titik pertemuan dengan peneman/kumpulan <b>sebelum</b> mula tawaf.","Pastikan berwuduk."],d:["masukHaram","kaabah"]},
 {id:"tawaf",t:"Tawaf 7 Pusingan",s:"Mula & tamat di garisan Hajar Aswad (lampu hijau)",n:["Syarat sah: suci daripada hadas & najis, tutup aurat, Kaabah di sebelah kiri, bermula & berakhir di garisan Hajar Aswad, di luar Hijir Ismail, 7 pusingan lengkap, di dalam masjid.","Lelaki: buka bahu kanan (<i>idtiba'</i>) sepanjang tawaf; berjalan cepat langkah pendek (<i>ramal</i>) pada 3 pusingan pertama jika tidak sesak.","Berhenti talbiah apabila mula tawaf.","Urutan setiap pusingan: <b>istilam</b> di garisan Hajar Aswad → <b>doa Multazam</b> ketika melalui Multazam (antara Hajar Aswad &amp; pintu Kaabah) → <b>zikir pusingan</b> hingga Rukun Yamani → <i>Rabbanā ātinā…</i> hingga kembali ke Hajar Aswad.","Bacaan tidak wajib dihafal — boleh juga berzikir, berselawat atau berdoa dalam bahasa sendiri.","Jika wuduk terbatal kerana bersentuhan dalam kesesakan, ramai ulama membenarkan bertaklid mazhab lain — rujuk mutawwif.","Gunakan tab <b>Kira</b> — bacaan setiap pusingan dipaparkan automatik."],d:["niatTawaf","istilam","rabbana"],rounds:"tawaf"},
 {id:"solat",t:"Multazam & Solat Sunat Tawaf",s:"Selepas 7 pusingan",n:["Lelaki tutup semula bahu kanan.","Berdoa di Multazam jika dapat menghampirinya; jika sesak, berdoa menghadapnya dari jauh.","Solat sunat tawaf 2 rakaat. Rakaat 1: al-Fatihah + al-Kafirun. Rakaat 2: al-Fatihah + al-Ikhlas."],d:["multazam","niatSolatTawaf","maqam"]},
@@ -461,7 +480,7 @@ const TYPE2CAT={hotel:"Hotel",pintu:"Pintu",temu:"Pertemuan",lain:"Lain-lain"};
 
 /* ===================== STATE ===================== */
 const LS="umrahkami_v1";
-const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
+const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},itin:{title:"",days:[]},waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
@@ -483,8 +502,8 @@ function bearing(a,b,c,d){const t=x=>x*Math.PI/180;const y=Math.sin(t(d-b))*Math
 function doaCard(k){const d=D[k];if(!d)return"";return `<div class="doa" data-s="${esc((d.t+" "+d.rm+" "+d.mk).toLowerCase())}"><div class="dt">${d.t}</div>${d.ar?`<div class="ar" lang="ar">${d.ar}</div>`:""}${d.rm?`<div class="rm">${d.rm}</div>`:""}<div class="mk">${d.mk}</div>${d.src?`<div class="src">${d.src}</div>`:""}</div>`}
 
 /* ===================== IndexedDB (photos) ===================== */
-const dbp=new Promise((res,rej)=>{const r=indexedDB.open("umrahkami",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-async function idb(mode,fn){const db=await dbp;return new Promise((res,rej)=>{const tx=db.transaction("photos",mode);const r=fn(tx.objectStore("photos"));tx.oncomplete=()=>res(r?r.result:undefined);tx.onerror=()=>rej(tx.error)})}
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open("umrahkami",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("photos"))d.createObjectStore("photos",{keyPath:"id"});if(!d.objectStoreNames.contains("files"))d.createObjectStore("files",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idb(mode,fn,store="photos"){const db=await dbp;return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const r=fn(tx.objectStore(store));tx.oncomplete=()=>res(r?r.result:undefined);tx.onerror=()=>rej(tx.error)})}
 const putPhoto=p=>idb("readwrite",s=>s.put(p));
 const getPhotos=()=>idb("readonly",s=>s.getAll());
 const getPhoto=id=>idb("readonly",s=>s.get(id));
@@ -497,12 +516,12 @@ function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geo
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
-const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
-const NAVOF={apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
+const NAVOF={itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
 window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
-function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,tetapan:renderSettings}[p]||(()=>{}))()}
+function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
 
@@ -523,6 +542,7 @@ function renderHome(){
   const nx=STEPS.find(x=>!S.steps[x.id]);
   $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
   $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon waris utama &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
+  renderHomeItin();
   $("#hApps").innerHTML=S.apps.slice(0,8).map(appTile).join("");
   $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">👤</div><div class="grow"><b>${utamaLabel()}</b><div class="mut">${utamaSub()}${utamaSub()?" · ":""}${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div>${S.waris.length?`<div class="mut" style="margin-top:8px">+ ${S.waris.length} waris lain disimpan</div>`:""}`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan waris utama</a></div>`;
 }
@@ -768,6 +788,72 @@ function warisForm(i){const w=i!=null?S.waris[i]:{n:"",rel:"",p:"",where:"my"};
   <div class="btns" style="margin-top:14px"><button class="btn pri" onclick="saveWaris(${i??"null"})">💾 Simpan</button>${i!=null?`<button class="btn red" onclick="if(confirm('Padam waris ini?')){S.waris.splice(${i},1);save();history.back();renderSettings()}">🗑️ Padam</button>`:""}</div>`)}
 function saveWaris(i){const w={n:$("#wN").value.trim(),rel:$("#wR").value,p:$("#wP").value.trim(),where:$("#wW").value};if(!w.n||!w.p){toast("Isi nama dan telefon");return}if(i==null)S.waris.push(w);else S.waris[i]=w;save();history.back();setTimeout(()=>render(cur),120);toast("Waris disimpan ✓")}
 
+/* ===================== ITINERARY ===================== */
+const PLC={Penerbangan:"#2563eb",Jeddah:"#0891b2",Madinah:"#16a34a",Makkah:"#b45309",Taif:"#7c3aed","Lain-lain":"#475569"};
+const putFile=f=>idb("readwrite",s=>s.put(f),"files");
+const getFiles=()=>idb("readonly",s=>s.getAll(),"files");
+const getFile=id=>idb("readonly",s=>s.get(id),"files");
+const delFile=id=>idb("readwrite",s=>s.delete(id),"files");
+let itinTab="jadual";
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const fmtDay=iso=>{if(!iso)return"";const d=new Date(iso+"T00:00:00");return d.toLocaleDateString("ms-MY",{weekday:"long",day:"numeric",month:"short"})};
+function sortedDays(){return [...S.itin.days].sort((a,b)=>(a.date||"").localeCompare(b.date||""))}
+function dayCard(d,i,edit){const t=todayISO();const cls=d.date===t?"today":(d.date&&d.date<t?"past":"");
+  return `<div class="day ${cls}" id="day-${d.date||i}"><div class="dh"><div class="dn"><small>HARI</small><b>${i+1}</b></div><div class="grow"><div class="mut" style="font-size:13px">${esc(fmtDay(d.date))}${d.date===t?' · <b style="color:var(--gold)">HARI INI</b>':""}</div><h4>${(d.place||[]).map(p=>`<span class="place-pill" style="background:${PLC[p]||PLC["Lain-lain"]}">${esc(p)}</span>`).join("")}${esc(d.title)}</h4></div>${edit?`<button class="btn sm" onclick="dayForm(${S.itin.days.indexOf(d)})">✏️</button>`:""}</div>
+  ${d.items&&d.items.length?`<ul>${d.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${d.meals?`<div class="meal">🍽️ ${esc(d.meals)}</div>`:""}</div>`}
+function renderHomeItin(){const el=$("#hItin");if(!el)return;const days=sortedDays();if(!days.length){el.innerHTML="";return}
+  const t=todayISO();const i=days.findIndex(d=>d.date===t);
+  if(i>=0){el.innerHTML=`<h2 class="sec" style="margin-top:4px">Jadual Hari Ini</h2>${dayCard(days[i],i)}<button class="btn sm" style="margin-bottom:6px" onclick="go('itin')">🗓️ Lihat itinerari penuh</button>`;return}
+  const first=days[0].date,last=days[days.length-1].date;
+  if(first&&t<first){const n=Math.round((new Date(first)-new Date(t))/864e5);el.innerHTML=`<div class="card row" style="cursor:pointer" onclick="go('itin')"><div style="font-size:30px">🗓️</div><div class="grow"><b>${n} hari lagi</b><div class="mut">Bermula ${esc(fmtDay(first))} · ${esc(S.itin.title||"Itinerari")}</div></div><span>›</span></div>`}else el.innerHTML="";}
+async function renderItin(){
+  const edit=itinTab==="edit";
+  let h=`<div class="seg" style="margin-top:8px"><button class="${itinTab!=="dok"?"on":""}" onclick="itinTab='jadual';renderItin()">🗓️ Jadual</button><button class="${itinTab==="dok"?"on":""}" onclick="itinTab='dok';renderItin()">📄 Dokumen asal</button></div>`;
+  if(itinTab==="dok"){
+    const files=(await getFiles().catch(()=>[])).sort((a,b)=>b.ts-a.ts);
+    h+=`<div class="card mut" style="font-size:14px">Muat naik itinerari daripada agensi (PDF atau gambar). Fail disimpan dalam telefon dan boleh dibuka tanpa internet.</div>
+    <div class="btns"><button class="btn pri" onclick="uploadItinFile()">⬆️ Muat naik PDF / gambar</button></div>
+    <div id="upStat" class="mut" style="margin:8px 2px"></div>
+    ${files.map(f=>`<div class="card"><div class="row"><div style="font-size:28px">📄</div><div class="grow"><b style="word-break:break-word">${esc(f.name)}</b><div class="mut" style="font-size:13px">${f.pages.length} halaman · ${fmtDT(f.ts)}</div></div></div><div class="btns" style="margin-top:10px"><button class="btn pri sm" onclick="viewItinFile('${f.id}')">👁️ Buka</button><button class="btn sm" onclick="renameFile('${f.id}')">✏️ Nama</button><button class="btn red sm" onclick="if(confirm('Padam fail ini?'))delFile('${f.id}').then(renderItin)">🗑️</button></div></div>`).join("")||`<div class="card empty">Tiada fail lagi.</div>`}`;
+  }else{
+    const days=sortedDays();
+    h+=`<div class="hero" style="margin:10px 0"><div class="greet">Itinerari</div><div class="nm" style="font-size:19px">${esc(S.itin.title||"Belum diisi")}</div>${days.length?`<div style="font-size:14px">${days.length} hari · ${esc(fmtDay(days[0].date))} – ${esc(fmtDay(days[days.length-1].date))}</div>`:""}</div>`;
+    h+=days.length?days.map((d,i)=>dayCard(d,i,edit)).join(""):`<div class="card empty">Belum ada jadual.<br>Import fail itinerari (.json) atau tambah hari secara manual.</div>`;
+    h+=`<div class="btns" style="margin-top:12px"><button class="btn ${edit?"pri":""} sm" onclick="itinTab=${edit?"'jadual'":"'edit'"};renderItin()">${edit?"✓ Siap":"✏️ Sunting"}</button>${edit?`<button class="btn sm" onclick="dayForm()">➕ Tambah hari</button><button class="btn sm" onclick="itinTitle()">🏷️ Tajuk</button>`:""}</div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" onclick="importItin()">⬇️ Import (.json)</button><button class="btn sm" onclick="exportItin()" ${days.length?"":"disabled"}>📤 Kongsi jadual</button>${edit&&days.length?`<button class="btn red sm" onclick="if(confirm('Padam semua jadual?')){S.itin={title:'',days:[]};save();renderItin()}">🗑️</button>`:""}</div>
+    <div class="mut" style="font-size:13px;margin-top:8px">💡 "Kongsi jadual" menghasilkan fail .json yang boleh dihantar melalui WhatsApp kepada ahli keluarga/kumpulan untuk diimport ke app mereka.</div>`;
+  }
+  $("#itinBox").innerHTML=h;
+  if(itinTab!=="dok"){const el=document.getElementById("day-"+todayISO());if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150)}
+}
+function itinTitle(){const t=prompt("Tajuk itinerari / pakej:",S.itin.title||"");if(t==null)return;S.itin.title=t.trim();save();renderItin()}
+function dayForm(i){const d=i!=null?S.itin.days[i]:{date:"",title:"",place:[],items:[],meals:""};
+  openModal(`${mhead(i!=null?"Sunting hari":"Tambah hari")}
+  <label class="f">Tarikh</label><input class="i" type="date" id="dD" value="${esc(d.date)}">
+  <label class="f">Tajuk</label><input class="i" id="dT" value="${esc(d.title)}" placeholder="cth: Ziarah dalam Madinah">
+  <label class="f">Lokasi</label><div class="btns">${Object.keys(PLC).map(p=>`<label class="pill" style="padding:8px 10px;font-size:13px"><input type="checkbox" class="dP" value="${p}" ${(d.place||[]).includes(p)?"checked":""}> ${p}</label>`).join("")}</div>
+  <label class="f">Aktiviti (satu baris setiap aktiviti)</label><textarea class="i" id="dI" style="min-height:160px">${esc((d.items||[]).join("\n"))}</textarea>
+  <label class="f">Makan</label><input class="i" id="dM" value="${esc(d.meals||"")}" placeholder="cth: Sarapan, makan tengah hari, makan malam">
+  <div class="btns" style="margin-top:14px"><button class="btn pri" onclick="saveDay(${i??"null"})">💾 Simpan</button>${i!=null?`<button class="btn red" onclick="if(confirm('Padam hari ini?')){S.itin.days.splice(${i},1);save();history.back();renderItin()}">🗑️</button>`:""}</div>`)}
+function saveDay(i){const d={date:$("#dD").value,title:$("#dT").value.trim(),place:[...document.querySelectorAll(".dP:checked")].map(x=>x.value),items:$("#dI").value.split("\n").map(x=>x.trim()).filter(Boolean),meals:$("#dM").value.trim()};if(!d.date){toast("Pilih tarikh");return}if(i==null)S.itin.days.push(d);else S.itin.days[i]=d;save();history.back();renderItin();toast("Disimpan ✓")}
+function importItin(){const inp=$("#fImp");inp.value="";inp.onchange=async()=>{try{const j=JSON.parse(await inp.files[0].text());const it=j.itin||j;if(!Array.isArray(it.days))throw 0;if(S.itin.days.length&&!confirm("Gantikan jadual sedia ada?"))return;S.itin={title:it.title||"",days:it.days.map(d=>({date:d.date||"",title:d.title||"",place:d.place||[],items:d.items||[],meals:d.meals||""}))};save();itinTab="jadual";renderItin();toast("Itinerari diimport ✓")}catch(e){toast("Fail itinerari tidak sah")}};inp.click()}
+async function exportItin(){const name=`itinerari-${(S.itin.title||"umrah").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)}.json`;const blob=new Blob([JSON.stringify({type:"umrahkami-itin",v:1,itin:S.itin},null,1)],{type:"application/json"});const file=new File([blob],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Itinerari umrah"});return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail dimuat turun")}
+let pdfjsP=null;
+function loadPdfjs(){if(!pdfjsP)pdfjsP=import("./lib/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";return m});return pdfjsP}
+function uploadItinFile(){const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,image/*";inp.multiple=true;inp.onchange=async()=>{const st=$("#upStat");for(const f of inp.files){try{let pages=[];
+    if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){if(st)st.textContent="⏳ Memproses PDF…";const lib=await loadPdfjs();const pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+      for(let n=1;n<=pdf.numPages;n++){if(st)st.textContent=`⏳ Memproses halaman ${n}/${pdf.numPages}…`;const pg=await pdf.getPage(n);const v0=pg.getViewport({scale:1});const sc=Math.min(2.5,1700/v0.width);const vp=pg.getViewport({scale:sc});const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;pages.push(c.toDataURL("image/jpeg",.85))}}
+    else pages=[await compress(f,2000)];
+    await putFile({id:uid(),name:f.name.replace(/\.[^.]+$/,""),pages,ts:Date.now()});toast("Fail disimpan ✓")}catch(e){console.error(e);toast("Gagal memproses fail. Cuba sambung ke internet sekali, kemudian cuba semula.",4000)}}
+    if(st)st.textContent="";renderItin()};inp.click()}
+async function renameFile(id){const f=await getFile(id);if(!f)return;const n=prompt("Nama fail:",f.name);if(!n||!n.trim())return;f.name=n.trim();await putFile(f);renderItin()}
+let zoomLv=1;
+async function viewItinFile(id){const f=await getFile(id);if(!f)return;zoomLv=1;
+  openModal(`${mhead(esc(f.name))}<div class="btns" style="margin-bottom:8px"><button class="btn sm" onclick="setZoom(-1)">➖</button><button class="btn sm" onclick="setZoom(0)">Muat skrin</button><button class="btn sm" onclick="setZoom(1)">➕</button></div><div class="zoomwrap" id="zw"><div class="pdfpages" id="zp">${f.pages.map(p=>`<img src="${p}" loading="lazy">`).join("")}</div></div><div class="mut" style="font-size:13px;margin-top:6px">💡 Boleh juga cubit untuk zum.</div>`,true)}
+function setZoom(d){zoomLv=d===0?1:Math.max(1,Math.min(4,zoomLv+d*0.75));const zp=$("#zp");if(zp)zp.style.width=(zoomLv*100)+"%"}
+
 /* ===================== OFFLINE MAPS ===================== */
 const OMAPS=[
 {n:"Makkah",d:"Masjidil Haram, Mina, Muzdalifah, Arafah",ic:"🕋",q:"Makkah Saudi Arabia",ll:"21.4225,39.8262"},
@@ -826,7 +912,7 @@ function renderSettings(){
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.4 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.5 · Fasa 1</div>`;
 }
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
