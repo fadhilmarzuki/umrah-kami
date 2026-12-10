@@ -257,6 +257,7 @@ body.light .doa .rm{color:#8a6d12}
     <div style="margin-top:12px;font-size:15px" id="hNext"></div>
   </div>
   <div id="hItin"></div>
+  <div id="hDoa"></div>
   <div id="hSetup"></div>
   <div class="tiles">
     <button class="tile" onclick="quickPlace('hotel')"><span class="ic">🏨</span>Ke Hotel</button>
@@ -278,6 +279,9 @@ body.light .doa .rm{color:#8a6d12}
 <!-- ============ GUIDE ============ -->
 <section class="page" id="p-guide">
   <div class="search"><input class="i" id="gq" placeholder="🔍  Cari bacaan / langkah… (cth: zamzam)" oninput="filterGuide()"></div>
+  <h2 class="sec" style="margin-top:8px">Sebelum Berangkat</h2>
+  <div id="guidePre"></div>
+  <h2 class="sec">Langkah Umrah</h2>
   <div id="guideSteps"></div>
   <h2 class="sec">Rujukan</h2>
   <div id="guideRef"></div>
@@ -322,7 +326,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.5 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.6 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -434,6 +438,19 @@ const TAWAF_R=[
 const SAIE_R=[["sayyidul"],["s2"],["rabbana"],["s4a","s4b"],["s5"],["s6"],["s7"]];
 function roundBlock(i){return `<div class="hint" style="margin:10px 0"><b>🤲 Doa Multazam pusingan ${i+1}:</b> ${TAWAF_R[i].m}<div class="mut" style="font-size:13px;margin-top:4px">Boleh didoakan dalam bahasa sendiri sambil bertawaf.</div></div>`}
 
+const PRE_DOA={
+h1:{t:"Doa hajat 1",mk:"Ya Allah, mudahkanlah aku menziarahi tempat-tempat yang mustajab doa."},
+h2:{t:"Doa hajat 2",mk:"Ya Allah, kurniakanlah aku kesihatan tubuh badan dan jiwa supaya dapat menunaikan ibadah umrah dengan khusyuk."},
+h3:{t:"Doa hajat 3",mk:"Ya Allah, pertemukanlah aku dengan hamba-hamba-Mu yang soleh dan berakhlak mulia sepanjang beribadah di sana."},
+h4:{t:"Doa hajat 4",mk:"Ya Allah, teguhkanlah hatiku dengan iman dan takwa, agar niatku ikhlas memenuhi jemputan-Mu dan meraih keredaan-Mu."},
+h5:{t:"Doa hajat 5",mk:"Ya Allah, kurniakanlah aku umrah yang mabrur dan diredai-Mu."}
+};
+Object.assign(D,PRE_DOA,{
+keluarRumah:{t:"Doa keluar rumah",ar:"بِسْمِ اللّٰهِ، تَوَكَّلْتُ عَلَى اللّٰهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ",rm:"Bismillāh, tawakkaltu ‘alallāh, wa lā ḥaula wa lā quwwata illā billāh",mk:"Dengan nama Allah, aku bertawakal kepada Allah; tiada daya dan kekuatan melainkan dengan pertolongan Allah.",src:"HR Abu Daud & at-Tirmizi"},
+tinggalKeluarga:{t:"Ketika meninggalkan keluarga",ar:"أَسْتَوْدِعُكُمُ اللّٰهَ الَّذِيْ لَا تَضِيْعُ وَدَائِعُهُ",rm:"Astaudi‘ukumullāhalladhī lā taḍī‘u wadā’i‘uh",mk:"Aku titipkan kamu kepada Allah, yang tidak akan sia-sia apa yang dititipkan kepada-Nya.",src:"HR Ibn Majah"},
+safar:{t:"Doa permulaan musafir",ar:"اللّٰهُمَّ إِنَّا نَسْأَلُكَ فِيْ سَفَرِنَا هٰذَا الْبِرَّ وَالتَّقْوٰى، وَمِنَ الْعَمَلِ مَا تَرْضٰى، اللّٰهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هٰذَا وَاطْوِ عَنَّا بُعْدَهُ، اللّٰهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ وَالْخَلِيْفَةُ فِي الْأَهْلِ",rm:"Allāhumma innā nas’aluka fī safarinā hādhal-birra wat-taqwā, wa minal-‘amali mā tarḍā. Allāhumma hawwin ‘alainā safaranā hādhā waṭwi ‘annā bu‘dah. Allāhumma antaṣ-ṣāḥibu fis-safari wal-khalīfatu fil-ahl",mk:"Ya Allah, kami memohon kepada-Mu dalam perjalanan ini kebaikan dan takwa, serta amalan yang Engkau redai. Ya Allah, mudahkanlah perjalanan kami ini dan dekatkanlah jaraknya. Ya Allah, Engkaulah teman dalam perjalanan dan penjaga keluarga yang ditinggalkan.",src:"HR Muslim — dibaca selepas doa naik kenderaan."}
+});
+const PRE_KEYS=["h1","h2","h3","h4","h5","keluarRumah","tinggalKeluarga","kenderaan","safar"];
 const STEPS=[
 {id:"siap",t:"Persediaan Ihram",s:"Sebelum sampai miqat",n:["Mandi sunat ihram; potong kuku, rambut & bulu <b>sebelum</b> berniat.","Lelaki: dua helai kain ihram tidak berjahit, kepala terbuka, sandal yang menampakkan buku lali & jari.","Wanita: pakaian menutup aurat; muka & tapak tangan terbuka (tiada purdah/sarung tangan).","Wangian pada badan sebelum niat dibenarkan (bukan pada kain ihram).","Jika terbang terus ke Jeddah: pakai ihram di Malaysia/sebelum naik pesawat."],d:[]},
 {id:"niat",t:"Niat & Talbiah",s:"Di miqat — Qarnul Manazil/Yalamlam (dalam pesawat) atau Bir Ali",n:["Berniat apabila sampai/hampir miqat — anak kapal biasanya membuat pengumuman.","Sertakan <b>niat bersyarat</b> sebagai langkah berjaga-jaga (rujuk mutawwif).","Solat sunat ihram 2 rakaat jika berpeluang (cth: di Masjid Bir Ali).","Umrah kedua dan seterusnya dari Makkah: keluar ke miqat di luar Tanah Haram (cth: Tan'im, Ji'ranah, Hudaibiyah) untuk berihram & berniat.","Larangan ihram bermula sebaik sahaja berniat — rujuk <b>13 Larangan Ihram</b> di bawah."],d:["niat","niat2","bersyarat","talbiah"]},
@@ -543,6 +560,8 @@ function renderHome(){
   $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
   $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon waris utama &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
   renderHomeItin();
+  {const el=$("#hDoa");const days=sortedDays();const t=todayISO();const before=!days.length||t<days[0].date;
+   if(el){if(before){const k=PRE_KEYS[Math.floor(Date.now()/864e5)%PRE_KEYS.length];el.innerHTML=`<h2 class="sec" style="margin-top:4px">Doa Hari Ini</h2>${doaCard(k)}<button class="btn sm" style="margin-bottom:6px" onclick="go('guide');setTimeout(()=>{const d=document.querySelector('#guidePre details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},120)">🤲 Lihat semua doa persediaan</button>`}else el.innerHTML=""}}
   $("#hApps").innerHTML=S.apps.slice(0,8).map(appTile).join("");
   $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">👤</div><div class="grow"><b>${utamaLabel()}</b><div class="mut">${utamaSub()}${utamaSub()?" · ":""}${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div>${S.waris.length?`<div class="mut" style="margin-top:8px">+ ${S.waris.length} waris lain disimpan</div>`:""}`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan waris utama</a></div>`;
 }
@@ -552,6 +571,8 @@ let guideBuilt=false;
 function roundsHtml(k){const T=k==="tawaf";return `<h2 class="sec" style="margin-top:16px">Bacaan setiap ${T?"pusingan":"perjalanan"}</h2>`+[0,1,2,3,4,5,6].map(i=>`<details class="step" style="margin:6px 0"><summary><div class="no">${i+1}</div><div class="st"><b>${T?"Pusingan":"Perjalanan"} ${i+1}</b><span>${T?"Hajar Aswad → Rukun Yamani":(i%2===0?"Safa → Marwah":"Marwah → Safa")}</span></div></summary><div class="body">${T?roundBlock(i)+TAWAF_R[i].z.map(doaCard).join(""):SAIE_R[i].map(doaCard).join("")}</div></details>`).join("")}
 function renderGuide(){
   if(!guideBuilt){
+    $("#guidePre").innerHTML=`<details class="step"><summary><div class="no">🤲</div><div class="st"><b>Doa hajat sebelum ke Tanah Suci</b><span>Amalkan setiap hari menjelang berangkat</span></div></summary><div class="body"><div class="mut" style="font-size:14px">Boleh dibaca dalam bahasa sendiri selepas solat, terutamanya pada waktu mustajab.</div>${["h1","h2","h3","h4","h5"].map(doaCard).join("")}</div></details>
+    <details class="step"><summary><div class="no">🧳</div><div class="st"><b>Doa hari berangkat</b><span>Keluar rumah, meninggalkan keluarga, naik kenderaan</span></div></summary><div class="body">${["keluarRumah","tinggalKeluarga","kenderaan","safar"].map(doaCard).join("")}</div></details>`;
     $("#guideSteps").innerHTML=STEPS.map((x,i)=>`<details class="step${S.steps[x.id]?" done":""}" id="st-${x.id}"><summary><div class="no">${S.steps[x.id]?"✓":i+1}</div><div class="st"><b>${x.t}</b><span>${x.s}</span></div></summary><div class="body"><ul>${x.n.map(n=>`<li>${n}</li>`).join("")}</ul>${x.d.map(doaCard).join("")}${x.rounds?roundsHtml(x.rounds):""}${(x.after||[]).map(doaCard).join("")}<button class="btn ${S.steps[x.id]?"":"grn"} blk" style="margin-top:8px" onclick="toggleStep('${x.id}')">${S.steps[x.id]?"↶ Tanda belum selesai":"✓ Tandakan selesai"}</button></div></details>`).join("");
     $("#guideRef").innerHTML=REFS.map(r=>`<details class="step"><summary><div class="no">📖</div><div class="st"><b>${r.t}</b><span>${r.s}</span></div></summary><div class="body">${r.html}${(r.d||[]).map(doaCard).join("")}</div></details>`).join("");
     guideBuilt=true;
@@ -912,7 +933,7 @@ function renderSettings(){
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.5 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.6 · Fasa 1</div>`;
 }
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
