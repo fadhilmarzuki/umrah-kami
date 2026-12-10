@@ -324,9 +324,10 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openOfflineMaps()"><span class="ic">🗺️</span>Peta Offline</button>
     <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
+    <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.7 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.8 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -950,9 +951,29 @@ function renderSettings(){
   <div class="card"><h3>Paparan</h3><label class="f">Saiz tulisan Arab: <b id="arSz">${s.fontAr}px</b></label><input type="range" min="22" max="46" value="${s.fontAr}" style="width:100%" oninput="S.settings.fontAr=+this.value;applyTheme();$('#arSz').textContent=this.value+'px'" onchange="save()">
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
+  <div class="card"><h3>Kongsi &amp; Pasang</h3><div class="mut">Kongsikan app ini dengan keluarga &amp; rakan yang akan ke Tanah Suci.</div>
+  <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
+  ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.7 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.8 · Fasa 1</div>`;
 }
+/* ===================== SHARE & INSTALL ===================== */
+const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;S.installAsked=Date.now();save();toast("App berjaya dipasang ✓",3000);if(cur==="tetapan")renderSettings()});
+function isStandalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
+async function shareApp(){const text=`🕋 Umrah Kami — teman ibadah umrah dalam telefon: panduan & bacaan, kiraan tawaf & sa'ie, lokasi hotel, SOS ke waris, itinerari & banyak lagi. Percuma, tanpa daftar, boleh guna tanpa internet.\n\nBuka & pasang (Android · Chrome):\n${APP_URL}`;
+  try{if(navigator.share){await navigator.share({title:"Umrah Kami",text});return}}catch(e){if(e.name==="AbortError")return}
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+function openInstall(first){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  openModal(`<div style="text-align:center;padding:6px 0 2px"><img src="icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.35)"><h3 style="margin:12px 0 4px;font-size:22px">Pasang Umrah Kami sebagai app</h3><div class="mut">Ikon di skrin utama, dibuka penuh skrin &amp; boleh digunakan tanpa internet di Tanah Suci.</div></div>
+  ${deferredInstall?`<button class="btn pri blk" style="margin-top:16px;min-height:56px;font-size:18px" onclick="doInstall()">📲 Pasang sekarang</button>`:`<div class="card" style="margin-top:14px"><b>Cara pasang:</b><ol style="padding-left:20px;margin:8px 0">${ios?`<li>Buka pautan ini dalam <b>Safari</b></li><li>Tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas)</li><li>Pilih <b>Tambah ke Skrin Utama</b></li>`:`<li>Buka pautan ini dalam <b>Chrome</b></li><li>Tekan <b>⋮</b> (tiga titik, atas kanan)</li><li>Pilih <b>Pasang app</b> atau <b>Tambah ke skrin utama</b></li>`}</ol></div>`}
+  <button class="btn blk" style="margin-top:8px" onclick="S.installAsked=Date.now();save();history.back()">${first?"Nanti dulu":"Tutup"}</button>`);
+}
+async function doInstall(){if(!deferredInstall)return;deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>({}));deferredInstall=null;S.installAsked=Date.now();save();history.back();if(r.outcome!=="accepted")toast("Boleh pasang kemudian di Tetapan",3000)}
+function maybeAskInstall(){if(isStandalone()||S.installAsked||$("#modal").classList.contains("on"))return;openInstall(true)}
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
 function importData(){const inp=$("#fImp");inp.value="";inp.onchange=async()=>{try{const j=JSON.parse(await inp.files[0].text());if(!j.S)throw 0;if(!confirm("Gantikan data sekarang dengan sandaran ini?"))return;S=merge(structuredClone(DEF),j.S);save();for(const p of (j.photos||[]))await putPhoto(p);applyTheme();guideBuilt=false;toast("Data dipulihkan ✓");go("home")}catch(e){toast("Fail tidak sah")}};inp.click()}
@@ -964,7 +985,7 @@ const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("it
 const start=itinLink?"home":(rawHash||"home");
 history.replaceState({p:"home"},"","#home");
 go(TITLES[start]&&start!=="home"?start:"home");
-setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink)},3000);
+setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else setTimeout(maybeAskInstall,600)},3000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
