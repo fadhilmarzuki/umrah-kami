@@ -562,7 +562,7 @@ function renderHome(){
   renderHomeItin();
   {const el=$("#hDoa");const days=sortedDays();const t=todayISO();const before=!days.length||t<days[0].date;
    if(el){if(before){const k=PRE_KEYS[Math.floor(Date.now()/864e5)%PRE_KEYS.length];el.innerHTML=`<h2 class="sec" style="margin-top:4px">Doa Hari Ini</h2>${doaCard(k)}<button class="btn sm" style="margin-bottom:6px" onclick="go('guide');setTimeout(()=>{const d=document.querySelector('#guidePre details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},120)">🤲 Lihat semua doa persediaan</button>`}else el.innerHTML=""}}
-  $("#hApps").innerHTML=S.apps.slice(0,8).map(appTile).join("");
+  $("#hApps").innerHTML=S.apps.slice(0,8).map(a=>appTile(a)).join("");
   $("#hPartner").innerHTML=s.partnerPhone?`<div class="row"><div style="font-size:32px">👤</div><div class="grow"><b>${utamaLabel()}</b><div class="mut">${utamaSub()}${utamaSub()?" · ":""}${esc(s.partnerPhone)}</div></div></div><div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${phoneClean(s.partnerPhone)}">📞 Telefon</a><a class="btn wa sm" href="https://wa.me/${waNum(s.partnerPhone)}" target="_blank">WhatsApp</a><button class="btn sm" onclick="go('pasangan')">Mesej pantas</button></div>${S.waris.length?`<div class="mut" style="margin-top:8px">+ ${S.waris.length} waris lain disimpan</div>`:""}`:`<div class="mut">Belum ditetapkan. <a href="#" onclick="go('tetapan');return false">Tetapkan waris utama</a></div>`;
 }
 
