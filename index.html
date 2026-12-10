@@ -326,7 +326,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.6 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.7 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -841,8 +841,9 @@ async function renderItin(){
     h+=`<div class="hero" style="margin:10px 0"><div class="greet">Itinerari</div><div class="nm" style="font-size:19px">${esc(S.itin.title||"Belum diisi")}</div>${days.length?`<div style="font-size:14px">${days.length} hari · ${esc(fmtDay(days[0].date))} – ${esc(fmtDay(days[days.length-1].date))}</div>`:""}</div>`;
     h+=days.length?days.map((d,i)=>dayCard(d,i,edit)).join(""):`<div class="card empty">Belum ada jadual.<br>Import fail itinerari (.json) atau tambah hari secara manual.</div>`;
     h+=`<div class="btns" style="margin-top:12px"><button class="btn ${edit?"pri":""} sm" onclick="itinTab=${edit?"'jadual'":"'edit'"};renderItin()">${edit?"✓ Siap":"✏️ Sunting"}</button>${edit?`<button class="btn sm" onclick="dayForm()">➕ Tambah hari</button><button class="btn sm" onclick="itinTitle()">🏷️ Tajuk</button>`:""}</div>
-    <div class="btns" style="margin-top:8px"><button class="btn sm" onclick="importItin()">⬇️ Import (.json)</button><button class="btn sm" onclick="exportItin()" ${days.length?"":"disabled"}>📤 Kongsi jadual</button>${edit&&days.length?`<button class="btn red sm" onclick="if(confirm('Padam semua jadual?')){S.itin={title:'',days:[]};save();renderItin()}">🗑️</button>`:""}</div>
-    <div class="mut" style="font-size:13px;margin-top:8px">💡 "Kongsi jadual" menghasilkan fail .json yang boleh dihantar melalui WhatsApp kepada ahli keluarga/kumpulan untuk diimport ke app mereka.</div>`;
+    ${days.length?`<button class="btn wa blk" style="margin-top:12px" onclick="shareItinLink()">🔗 Kongsi jadual melalui pautan (WhatsApp)</button>`:""}
+    <div class="btns" style="margin-top:8px"><button class="btn sm" onclick="importItin()">⬇️ Import fail (.json)</button><button class="btn sm" onclick="exportItin()" ${days.length?"":"disabled"}>💾 Simpan fail .json</button>${edit&&days.length?`<button class="btn red sm" onclick="if(confirm('Padam semua jadual?')){S.itin={title:'',days:[]};save();renderItin()}">🗑️</button>`:""}</div>
+    <div class="mut" style="font-size:13px;margin-top:8px">💡 <b>Kongsi melalui pautan</b> — penerima hanya perlu tekan pautan di WhatsApp; app Umrah Kami akan terbuka dan menawarkan untuk mengimport jadual. Tiada fail perlu dicari.</div>`;
   }
   $("#itinBox").innerHTML=h;
   if(itinTab!=="dok"){const el=document.getElementById("day-"+todayISO());if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150)}
@@ -861,6 +862,23 @@ function importItin(){const inp=$("#fImp");inp.value="";inp.onchange=async()=>{t
 async function exportItin(){const name=`itinerari-${(S.itin.title||"umrah").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)}.json`;const blob=new Blob([JSON.stringify({type:"umrahkami-itin",v:1,itin:S.itin},null,1)],{type:"application/json"});const file=new File([blob],name,{type:"application/json"});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Itinerari umrah"});return}}catch(e){if(e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail dimuat turun")}
+/* --- kongsi itinerari melalui pautan (data dimampatkan dalam #itin=) --- */
+const b64u={enc:u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")},dec:t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const b=atob(t);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}};
+async function zip(str){if(!window.CompressionStream)return "u"+b64u.enc(new TextEncoder().encode(str));const cs=new Blob([str]).stream().pipeThrough(new CompressionStream("deflate-raw"));return "z"+b64u.enc(new Uint8Array(await new Response(cs).arrayBuffer()))}
+async function unzip(t){const k=t[0],u=b64u.dec(t.slice(1));if(k==="u")return new TextDecoder().decode(u);const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return await new Response(ds).text()}
+async function shareItinLink(){
+  const data=await zip(JSON.stringify({t:S.itin.title,d:S.itin.days.map(d=>[d.date,d.title,d.place||[],d.items||[],d.meals||""])}));
+  const url=location.origin+location.pathname+"#itin="+data;
+  const text=`🗓️ Itinerari umrah: ${S.itin.title||""}\nTekan pautan ini untuk import ke app Umrah Kami:\n${url}`;
+  try{if(navigator.share){await navigator.share({title:"Itinerari umrah",text});return}}catch(e){if(e.name==="AbortError")return}
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+}
+async function checkItinLink(raw){
+  try{const j=JSON.parse(await unzip(raw));const it={title:j.t||"",days:(j.d||[]).map(a=>({date:a[0]||"",title:a[1]||"",place:a[2]||[],items:a[3]||[],meals:a[4]||""}))};if(!it.days.length)throw 0;
+    window._pendingItin=it;
+    openModal(`${mhead("🗓️ Import itinerari?")}<div class="card"><b>${esc(it.title||"Itinerari umrah")}</b><div class="mut">${it.days.length} hari · ${esc(fmtDay(it.days[0].date))} – ${esc(fmtDay(it.days[it.days.length-1].date))}</div></div>${S.itin.days.length?`<div class="mut" style="margin:6px 2px">⚠️ Jadual sedia ada dalam app ini akan digantikan.</div>`:""}<div class="btns" style="margin-top:12px"><button class="btn pri" onclick="S.itin=window._pendingItin;save();history.back();setTimeout(()=>{itinTab='jadual';go('itin');toast('Itinerari diimport ✓')},150)">✓ Import</button><button class="btn" onclick="history.back()">Batal</button></div>`);
+  }catch(e){toast("Pautan itinerari tidak sah atau tidak lengkap",3500)}
+}
 let pdfjsP=null;
 function loadPdfjs(){if(!pdfjsP)pdfjsP=import("./lib/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";return m});return pdfjsP}
 function uploadItinFile(){const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,image/*";inp.multiple=true;inp.onchange=async()=>{const st=$("#upStat");for(const f of inp.files){try{let pages=[];
@@ -933,7 +951,7 @@ function renderSettings(){
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.6 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.7 · Fasa 1</div>`;
 }
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
@@ -942,10 +960,11 @@ async function wipeAll(){if(!confirm("Padam SEMUA data (lokasi, gambar, senarai 
 
 /* ===================== INIT ===================== */
 applyTheme();
-const start=(location.hash||"#home").slice(1);
+const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("itin=")?rawHash.slice(5):null;
+const start=itinLink?"home":(rawHash||"home");
 history.replaceState({p:"home"},"","#home");
 go(TITLES[start]&&start!=="home"?start:"home");
-setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700)},3000);
+setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink)},3000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
