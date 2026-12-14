@@ -270,6 +270,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile lost" onclick="openLost()"><span class="ic">🆘</span>Saya Sesat</button>
     <button class="tile sos" onclick="openSOS()"><span class="ic">🚨</span>SOS</button>
   </div>
+  <button class="card row" style="width:100%;text-align:left;margin-top:14px;cursor:pointer" onclick="go('dokumen')"><span style="font-size:30px">🛂</span><span class="grow"><b style="font-size:17px">Dokumen Perjalanan</b><br><span class="mut" id="hDocN">Pasport, visa, tiket &amp; boarding pass</span></span><span style="font-size:22px">›</span></button>
   <div class="row" style="margin:22px 4px 4px"><h2 class="sec grow" style="margin:0">Apps Penting</h2><a href="#" onclick="go('apps');return false" style="font-size:14px;font-weight:700">Urus →</a></div>
   <div class="apps" id="hApps" style="margin-top:8px"></div>
   <h2 class="sec">Waris Utama</h2>
@@ -319,6 +320,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
     <button class="tile" onclick="go('pasangan')"><span class="ic">👨‍👩‍👧</span>Waris</button>
+    <button class="tile" onclick="go('dokumen')"><span class="ic">🛂</span>Dokumen</button>
     <button class="tile" onclick="go('itin')"><span class="ic">🗓️</span>Itinerari</button>
     <button class="tile" onclick="go('apps')"><span class="ic">📲</span>Apps Penting</button>
     <button class="tile" onclick="openOfflineMaps()"><span class="ic">🗺️</span>Peta Offline</button>
@@ -327,7 +329,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.8 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v1.9 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -344,6 +346,9 @@ body.light .doa .rm{color:#8a6d12}
 
 <!-- ============ PARTNER ============ -->
 <section class="page" id="p-pasangan"><div id="partnerBox"></div></section>
+
+<!-- ============ DOCUMENTS ============ -->
+<section class="page" id="p-dokumen"><div id="docBox"></div></section>
 
 <!-- ============ ITINERARY ============ -->
 <section class="page" id="p-itin"><div id="itinBox"></div></section>
@@ -473,7 +478,7 @@ const REFS=[
 ];
 
 const CHECK=[
-{id:"dok",t:"📄 Dokumen",i:["Pasport (sah lebih 6 bulan)","Visa umrah","Permit umrah dalam aplikasi Nusuk","Tiket penerbangan","Insurans perjalanan","Salinan dokumen (cetak + gambar dalam app)","Kad/sijil vaksin meningokokal"]},
+{id:"dok",t:"📄 Dokumen",i:["Pasport (sah lebih 6 bulan)","Visa umrah","Permit umrah dalam aplikasi Nusuk","Tiket penerbangan","Insurans perjalanan","Salinan dokumen (cetak + simpan dalam app: Lagi → Dokumen)","Kad/sijil vaksin meningokokal"]},
 {id:"kes",t:"💊 Kesihatan",i:["Vaksin meningokokal ACYW","Vaksin influenza","Ubat harian mencukupi + lebihan","Pelitup muka","Plaster lepuh & krim kaki","Ubat batuk, selsema, demam & cirit-birit","Gula-gula pelega tekak"]},
 {id:"pak",t:"🧳 Pakaian & Kelengkapan",i:["Kain ihram 2 pasang + tali pinggang ihram","Sandal/kasut selesa (sudah biasa dipakai)","Jaket nipis (malam Madinah sejuk)","Beg kasut kecil","Beg sandang/pinggang","Sejadah ringan","Botol air boleh lipat","Payung kecil","Kaunter tasbih / jari","Sabun & syampu tanpa wangian (untuk waktu ihram)"]},
 {id:"dig",t:"📱 Digital",i:["Aplikasi Nusuk dipasang & boleh log masuk","eSIM / roaming diaktifkan","Peta offline Makkah, Madinah, Taif & Jeddah (Lagi → Peta Offline)","Powerbank + kabel","Nombor mutawwif & ketua kumpulan disimpan","App Umrah Kami dipasang (juga di telefon peneman, jika ada)","Tetapan app dilengkapkan (nama, waris, mutawwif)","Maklumat kecemasan di skrin kunci telefon (Tetapan telefon → Keselamatan & kecemasan)"]},
@@ -534,12 +539,12 @@ function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geo
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
-const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
-const NAVOF={itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],dokumen:["Dokumen Perjalanan","Pasport · visa · tiket"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
+const NAVOF={dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
 window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
-function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,tetapan:renderSettings}[p]||(()=>{}))()}
+function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
 
@@ -561,6 +566,7 @@ function renderHome(){
   $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
   $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon waris utama &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
   renderHomeItin();
+  getDocs().then(d=>{const el=$("#hDocN");if(el&&d.length)el.textContent=`${d.length} dokumen disimpan · tekan untuk buka`});
   {const el=$("#hDoa");const days=sortedDays();const t=todayISO();const before=!days.length||t<days[0].date;
    if(el){if(before){const k=PRE_KEYS[Math.floor(Date.now()/864e5)%PRE_KEYS.length];el.innerHTML=`<h2 class="sec" style="margin-top:4px">Doa Hari Ini</h2>${doaCard(k)}<button class="btn sm" style="margin-bottom:6px" onclick="go('guide');setTimeout(()=>{const d=document.querySelector('#guidePre details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},120)">🤲 Lihat semua doa persediaan</button>`}else el.innerHTML=""}}
   $("#hApps").innerHTML=S.apps.slice(0,8).map(a=>appTile(a)).join("");
@@ -832,7 +838,7 @@ async function renderItin(){
   const edit=itinTab==="edit";
   let h=`<div class="seg" style="margin-top:8px"><button class="${itinTab!=="dok"?"on":""}" onclick="itinTab='jadual';renderItin()">🗓️ Jadual</button><button class="${itinTab==="dok"?"on":""}" onclick="itinTab='dok';renderItin()">📄 Dokumen asal</button></div>`;
   if(itinTab==="dok"){
-    const files=(await getFiles().catch(()=>[])).sort((a,b)=>b.ts-a.ts);
+    const files=(await getFiles().catch(()=>[])).filter(f=>f.kind!=="doc").sort((a,b)=>b.ts-a.ts);
     h+=`<div class="card mut" style="font-size:14px">Muat naik itinerari daripada agensi (PDF atau gambar). Fail disimpan dalam telefon dan boleh dibuka tanpa internet.</div>
     <div class="btns"><button class="btn pri" onclick="uploadItinFile()">⬆️ Muat naik PDF / gambar</button></div>
     <div id="upStat" class="mut" style="margin:8px 2px"></div>
@@ -882,13 +888,44 @@ async function checkItinLink(raw){
 }
 let pdfjsP=null;
 function loadPdfjs(){if(!pdfjsP)pdfjsP=import("./lib/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";return m});return pdfjsP}
-function uploadItinFile(){const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,image/*";inp.multiple=true;inp.onchange=async()=>{const st=$("#upStat");for(const f of inp.files){try{let pages=[];
-    if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){if(st)st.textContent="⏳ Memproses PDF…";const lib=await loadPdfjs();const pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
-      for(let n=1;n<=pdf.numPages;n++){if(st)st.textContent=`⏳ Memproses halaman ${n}/${pdf.numPages}…`;const pg=await pdf.getPage(n);const v0=pg.getViewport({scale:1});const sc=Math.min(2.5,1700/v0.width);const vp=pg.getViewport({scale:sc});const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;pages.push(c.toDataURL("image/jpeg",.85))}}
-    else pages=[await compress(f,2000)];
+async function fileToPages(f,st){
+  if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){if(st)st("⏳ Memproses PDF…");const lib=await loadPdfjs();const pdf=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;const pages=[];
+    for(let n=1;n<=pdf.numPages;n++){if(st)st(`⏳ Memproses halaman ${n}/${pdf.numPages}…`);const pg=await pdf.getPage(n);const v0=pg.getViewport({scale:1});const sc=Math.min(2.5,1700/v0.width);const vp=pg.getViewport({scale:sc});const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;pages.push(c.toDataURL("image/jpeg",.88))}
+    return pages}
+  return [await compress(f,2200)]}
+function uploadItinFile(){const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,image/*";inp.multiple=true;inp.onchange=async()=>{const el=$("#upStat");const st=t=>{if(el)el.textContent=t};for(const f of inp.files){try{const pages=await fileToPages(f,st);
     await putFile({id:uid(),name:f.name.replace(/\.[^.]+$/,""),pages,ts:Date.now()});toast("Fail disimpan ✓")}catch(e){console.error(e);toast("Gagal memproses fail. Cuba sambung ke internet sekali, kemudian cuba semula.",4000)}}
-    if(st)st.textContent="";renderItin()};inp.click()}
+    st("");renderItin()};inp.click()}
 async function renameFile(id){const f=await getFile(id);if(!f)return;const n=prompt("Nama fail:",f.name);if(!n||!n.trim())return;f.name=n.trim();await putFile(f);renderItin()}
+/* ===================== DOKUMEN PERJALANAN ===================== */
+const DOCT=[{k:"pasport",n:"Pasport",ic:"🛂"},{k:"visa",n:"Visa umrah",ic:"📑"},{k:"tiket",n:"Tiket / Boarding pass",ic:"🎫"},{k:"nusuk",n:"Permit Nusuk",ic:"🕋"},{k:"insurans",n:"Insurans",ic:"🛡️"},{k:"vaksin",n:"Kad vaksin",ic:"💉"},{k:"hotel",n:"Tempahan hotel",ic:"🏨"},{k:"ic",n:"Kad pengenalan",ic:"🪪"},{k:"lain",n:"Lain-lain",ic:"📄"}];
+const docT=k=>DOCT.find(d=>d.k===k)||DOCT[DOCT.length-1];
+async function getDocs(){return (await getFiles().catch(()=>[])).filter(f=>f.kind==="doc")}
+async function renderDocs(){
+  const docs=(await getDocs()).sort((a,b)=>(DOCT.findIndex(d=>d.k===a.docType)-DOCT.findIndex(d=>d.k===b.docType))||b.ts-a.ts);
+  let h=`<div class="card mut" style="font-size:14px;margin-top:8px">🔒 Salinan disimpan dalam telefon ini sahaja dan boleh dibuka tanpa internet. Bawa juga dokumen asal — salinan digital ini untuk rujukan &amp; kecemasan.</div>
+  <div class="btns"><button class="btn pri" onclick="addDoc(true)">📷 Ambil gambar</button><button class="btn" onclick="addDoc(false)">📄 PDF / Galeri</button></div>
+  <div id="docStat" class="mut" style="margin:8px 2px"></div>`;
+  if(!docs.length)h+=`<div class="card empty">Belum ada dokumen.<br>Simpan salinan pasport, visa, tiket/boarding pass, permit Nusuk &amp; insurans.</div>`;
+  let last="";
+  for(const d of docs){const t=docT(d.docType);if(t.k!==last){h+=`<h2 class="sec">${t.ic} ${t.n}</h2>`;last=t.k}
+    h+=`<div class="card" style="margin:8px 0"><div class="place"><div class="th" style="background-image:url('${d.pages[0]}');cursor:pointer" onclick="viewDoc('${d.id}')"></div><div class="pi" onclick="viewDoc('${d.id}')" style="cursor:pointer"><b>${esc(d.name)}</b><span>${d.pages.length} halaman · ${fmtDT(d.ts)}</span></div></div><div class="acts"><button class="btn pri sm grow" onclick="viewDoc('${d.id}')">👁️ Buka</button><button class="btn sm" onclick="editDoc('${d.id}')">✏️</button><button class="btn sm" onclick="if(confirm('Padam dokumen ini?'))delFile('${d.id}').then(renderDocs)">🗑️</button></div></div>`}
+  $("#docBox").innerHTML=h}
+function addDoc(cam){const inp=document.createElement("input");inp.type="file";inp.accept=cam?"image/*":"application/pdf,image/*";if(cam)inp.capture="environment";inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const el=$("#docStat");const st=t=>{if(el)el.textContent=t};
+  try{const pages=await fileToPages(f,st);st("");docForm({id:uid(),kind:"doc",docType:"",name:cam?"":f.name.replace(/\.[^.]+$/,""),pages,ts:Date.now()},true)}catch(e){console.error(e);st("");toast("Gagal memproses fail. Cuba sambung ke internet sekali, kemudian cuba semula.",4000)}};inp.click()}
+function docForm(d,isNew){window._doc=d;
+  openModal(`${mhead(isNew?"Simpan dokumen":"Sunting dokumen")}<img src="${d.pages[0]}" style="width:100%;max-height:34vh;object-fit:contain;background:#fff;border-radius:12px">
+  <label class="f">Jenis dokumen</label><select class="i" id="dcT">${DOCT.map(t=>`<option value="${t.k}" ${t.k===(d.docType||"")?"selected":""}>${t.ic} ${t.n}</option>`).join("")}</select>
+  <label class="f">Nama / keterangan</label><input class="i" id="dcN" value="${esc(d.name)}" placeholder="cth: Pasport Fadhil, Boarding pass KUL→JED">
+  ${isNew&&d.pages.length===1?`<button class="btn sm" style="margin-top:10px" onclick="addDocPage()">➕ Tambah halaman (cth: muka belakang)</button><div class="mut" id="dcPg" style="font-size:13px;margin-top:4px"></div>`:""}
+  <button class="btn pri blk" style="margin-top:14px" onclick="saveDoc()">💾 Simpan</button>`)}
+function addDocPage(){const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.capture="environment";inp.onchange=async()=>{const f=inp.files[0];if(!f)return;window._doc.pages.push(await compress(f,2200));const el=$("#dcPg");if(el)el.textContent=`${window._doc.pages.length} halaman`};inp.click()}
+async function saveDoc(){const d=window._doc;d.docType=$("#dcT").value;d.name=$("#dcN").value.trim()||docT(d.docType).n;await putFile(d);history.back();setTimeout(()=>{if(cur!=="dokumen")go("dokumen");else renderDocs()},150);toast("Dokumen disimpan ✓")}
+async function editDoc(id){const d=await getFile(id);if(d)docForm(d,false)}
+let docWake=null;
+async function viewDoc(id){const f=await getFile(id);if(!f)return;zoomLv=1;
+  try{if("wakeLock" in navigator)docWake=await navigator.wakeLock.request("screen")}catch(e){}
+  openModal(`${mhead(`${docT(f.docType).ic} ${esc(f.name)}`)}<div class="btns" style="margin-bottom:8px"><button class="btn sm" onclick="setZoom(-1)">➖</button><button class="btn sm" onclick="setZoom(0)">Muat skrin</button><button class="btn sm" onclick="setZoom(1)">➕</button></div><div class="zoomwrap" id="zw" style="background:#fff;border-radius:10px;padding:6px"><div class="pdfpages" id="zp">${f.pages.map(p=>`<img src="${p}" loading="lazy">`).join("")}</div></div><div class="mut" style="font-size:13px;margin-top:6px">💡 Untuk imbasan kod bar/QR di kaunter: naikkan kecerahan skrin telefon. Skrin tidak akan padam selagi dokumen ini dibuka.</div>`,true,()=>{try{docWake&&docWake.release()}catch(e){}docWake=null})}
 let zoomLv=1;
 async function viewItinFile(id){const f=await getFile(id);if(!f)return;zoomLv=1;
   openModal(`${mhead(esc(f.name))}<div class="btns" style="margin-bottom:8px"><button class="btn sm" onclick="setZoom(-1)">➖</button><button class="btn sm" onclick="setZoom(0)">Muat skrin</button><button class="btn sm" onclick="setZoom(1)">➕</button></div><div class="zoomwrap" id="zw"><div class="pdfpages" id="zp">${f.pages.map(p=>`<img src="${p}" loading="lazy">`).join("")}</div></div><div class="mut" style="font-size:13px;margin-top:6px">💡 Boleh juga cubit untuk zum.</div>`,true)}
@@ -955,7 +992,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.8 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v1.9 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
