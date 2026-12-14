@@ -320,6 +320,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
     <button class="tile" onclick="go('pasangan')"><span class="ic">👨‍👩‍👧</span>Waris</button>
+    <button class="tile" onclick="go('tempat')"><span class="ic">🕌</span>Tempat Istimewa</button>
     <button class="tile" onclick="go('dokumen')"><span class="ic">🛂</span>Dokumen</button>
     <button class="tile" onclick="go('itin')"><span class="ic">🗓️</span>Itinerari</button>
     <button class="tile" onclick="go('apps')"><span class="ic">📲</span>Apps Penting</button>
@@ -329,7 +330,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v1.9 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v2.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -346,6 +347,9 @@ body.light .doa .rm{color:#8a6d12}
 
 <!-- ============ PARTNER ============ -->
 <section class="page" id="p-pasangan"><div id="partnerBox"></div></section>
+
+<!-- ============ TEMPAT ISTIMEWA ============ -->
+<section class="page" id="p-tempat"><div id="tempatBox"></div></section>
 
 <!-- ============ DOCUMENTS ============ -->
 <section class="page" id="p-dokumen"><div id="docBox"></div></section>
@@ -472,7 +476,7 @@ const REFS=[
 {t:"13 Larangan Ihram",s:"Melanggarnya dikenakan dam; berdosa jika sengaja",html:`<b>Pakaian</b><ol><li>Memakai pakaian berjahit yang menyarung badan (lelaki).</li><li>Menutup kepala (lelaki).</li><li>Menutup muka (wanita).</li><li>Memakai sarung tangan (lelaki &amp; wanita).</li></ol><b>Kecantikan (lelaki &amp; wanita)</b><ol start="5"><li>Memakai wangi-wangian (termasuk sabun, losyen, tisu basah berwangi).</li><li>Menyapu minyak pada rambut/janggut.</li><li>Menanggalkan/memotong rambut &amp; bulu.</li><li>Memotong kuku.</li></ol><b>Alam sekitar</b><ol start="9"><li>Memburu binatang buruan darat.</li><li>Memotong atau merosakkan tumbuhan (di Tanah Haram).</li></ol><b>Hubungan</b><ol start="11"><li>Berkahwin, mengahwinkan atau menerima nikah.</li><li>Mukadimah persetubuhan (bermesra dengan syahwat).</li><li>Persetubuhan suami isteri.</li></ol><div class="mut">✔️ Dibenarkan: tali pinggang ihram, jam, cermin mata, beg, payung, mandi tanpa sabun berwangi.</div>`},
 {t:"Tawaf Wada'",s:"Tawaf selamat tinggal Makkah",html:`<ul><li>Dilakukan sebagai perbuatan terakhir sebelum meninggalkan Makkah.</li><li>7 pusingan seperti tawaf biasa, diikuti solat sunat tawaf. Tiada sa'ie dan tiada bercukur.</li><li>Wanita yang haid dikecualikan — rujuk mutawwif.</li></ul>`,d:["wada"]},
 {t:"Madinah",s:"Masjid Nabawi, Raudhah, Quba', Baqi', Uhud",html:`<ul><li>Masuk Masjid Nabawi dengan kaki kanan &amp; doa masuk masjid; solat tahiyatul masjid.</li><li><b>Raudhah</b> — mesti tempah slot dalam aplikasi <b>Nusuk</b>. Hadir ikut masa yang diberi.</li><li>Ziarah makam Rasulullah ﷺ: berjalan perlahan, beri salam, jangan berasak atau meninggikan suara.</li><li><b>Masjid Quba'</b> — berwuduk dari hotel, solat 2 rakaat: pahala seperti umrah (HR Ibn Majah).</li><li>Solat di Masjid Nabawi: pahala 1,000 kali ganda.</li></ul>`,d:["masuk","salamnabi","salamsahabat","kubur"]},
-{t:"Tempat Istimewa di Makkah",s:"Masjidil Haram & ziarah",html:`<ul><li><b>Multazam</b> — antara Hajar Aswad &amp; pintu Kaabah; tempat mustajab doa.</li><li><b>Hijir Ismail</b> — sebahagian Kaabah; solat di dalamnya seperti solat dalam Kaabah.</li><li><b>Maqam Ibrahim</b>, <b>Rukun Yamani</b>, <b>Rukun Syami</b> &amp; <b>Rukun Iraqi</b>.</li><li>Solat di Masjidil Haram: pahala 100,000 kali ganda. Perbanyakkan <b>tawaf sunat</b>.</li><li>Ziarah: Jabal Rahmah (Arafah), Mina, Muzdalifah, Jabal Nur (Gua Hira'), Jabal Thur.</li></ul>`},
+{t:"Tempat Istimewa di Makkah",s:"Masjidil Haram & ziarah",html:`<div class="mut" style="margin-bottom:6px">📖 Penerangan lengkap setiap tempat: <a href="#" onclick="go('tempat');return false">Lagi → Tempat Istimewa</a></div><ul><li><b>Multazam</b> — antara Hajar Aswad &amp; pintu Kaabah; tempat mustajab doa.</li><li><b>Hijir Ismail</b> — sebahagian Kaabah; solat di dalamnya seperti solat dalam Kaabah.</li><li><b>Maqam Ibrahim</b>, <b>Rukun Yamani</b>, <b>Rukun Syami</b> &amp; <b>Rukun Iraqi</b>.</li><li>Solat di Masjidil Haram: pahala 100,000 kali ganda. Perbanyakkan <b>tawaf sunat</b>.</li><li>Ziarah: Jabal Rahmah (Arafah), Mina, Muzdalifah, Jabal Nur (Gua Hira'), Jabal Thur.</li></ul>`},
 {t:"Solat Jenazah (ringkas)",s:"Kerap diadakan selepas solat fardu di Masjidil Haram & Nabawi",html:`<ol><li><b>Takbir 1:</b> niat dalam hati (solat ke atas jenazah ini kerana Allah Taala), kemudian baca al-Fatihah.</li><li><b>Takbir 2:</b> selawat — <i>Allāhumma ṣalli ‘alā Muḥammad wa ‘alā āli Muḥammad…</i> (seperti dalam tahiyat akhir).</li><li><b>Takbir 3:</b> doa untuk jenazah (lihat di bawah).</li><li><b>Takbir 4:</b> doa umum, kemudian salam.</li></ol><div class="mut">Solat berdiri tanpa rukuk dan sujud. Jika tidak pasti jantina/bilangan jenazah, niatkan solat ke atas jenazah yang disolatkan oleh imam — rujuk mutawwif.</div>`,d:["jz3l","jz3p","jz3k","jz4"]},
 {t:"Doa Harian",s:"Masjid & perjalanan",html:"",d:["masuk","keluar","kenderaan"]}
 ];
@@ -539,12 +543,12 @@ function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geo
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
-const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],dokumen:["Dokumen Perjalanan","Pasport · visa · tiket"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
-const NAVOF={dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],tempat:["Tempat Istimewa","Sejarah · kelebihan · amalan"],dokumen:["Dokumen Perjalanan","Pasport · visa · tiket"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
+const NAVOF={tempat:"lagi",dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
 window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
-function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tetapan:renderSettings}[p]||(()=>{}))()}
+function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tempat:renderTempat,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
 
@@ -667,7 +671,7 @@ function shareText(tx,toPartner){if(toPartner&&S.settings.partnerPhone){window.o
 
 /* ===================== NAVIGATOR ===================== */
 function navTo(id){
-  const p=S.places.find(x=>x.id===id);if(!p)return;
+  const p=typeof id==="object"?id:S.places.find(x=>x.id===id);if(!p)return;if(typeof id==="object")id=p.id;
   if(!p.lat){toast("Lokasi ini tiada GPS — sila kemaskini");editPlace(id);return}
   let heading=null,pos=null,wid=null;
   openModal(`${mhead(`${PTYPE[p.type].ic} ${esc(p.name)}`)}
@@ -828,7 +832,7 @@ const fmtDay=iso=>{if(!iso)return"";const d=new Date(iso+"T00:00:00");return d.t
 function sortedDays(){return [...S.itin.days].sort((a,b)=>(a.date||"").localeCompare(b.date||""))}
 function dayCard(d,i,edit){const t=todayISO();const cls=d.date===t?"today":(d.date&&d.date<t?"past":"");
   return `<div class="day ${cls}" id="day-${d.date||i}"><div class="dh"><div class="dn"><small>HARI</small><b>${i+1}</b></div><div class="grow"><div class="mut" style="font-size:13px">${esc(fmtDay(d.date))}${d.date===t?' · <b style="color:var(--gold)">HARI INI</b>':""}</div><h4>${(d.place||[]).map(p=>`<span class="place-pill" style="background:${PLC[p]||PLC["Lain-lain"]}">${esc(p)}</span>`).join("")}${esc(d.title)}</h4></div>${edit?`<button class="btn sm" onclick="dayForm(${S.itin.days.indexOf(d)})">✏️</button>`:""}</div>
-  ${d.items&&d.items.length?`<ul>${d.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${d.meals?`<div class="meal">🍽️ ${esc(d.meals)}</div>`:""}</div>`}
+  ${d.items&&d.items.length?`<ul>${d.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${(()=>{const txt=(d.title+" "+(d.items||[]).join(" ")).toLowerCase();const tp=TEMPAT.filter(t=>t.kw.some(k=>kwHit(txt,k)));return tp.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${tp.map(t=>`<button class="pill y" style="border:0;padding:6px 10px;font-size:13px;cursor:pointer" onclick="openTempat('${t.id}')">📖 ${esc(t.n.split(" (")[0].split(" — ")[0])}</button>`).join("")}</div>`:""})()}${d.meals?`<div class="meal">🍽️ ${esc(d.meals)}</div>`:""}</div>`}
 function renderHomeItin(){const el=$("#hItin");if(!el)return;const days=sortedDays();if(!days.length){el.innerHTML="";return}
   const t=todayISO();const i=days.findIndex(d=>d.date===t);
   if(i>=0){el.innerHTML=`<h2 class="sec" style="margin-top:4px">Jadual Hari Ini</h2>${dayCard(days[i],i)}<button class="btn sm" style="margin-bottom:6px" onclick="go('itin')">🗓️ Lihat itinerari penuh</button>`;return}
@@ -897,6 +901,170 @@ function uploadItinFile(){const inp=document.createElement("input");inp.type="fi
     await putFile({id:uid(),name:f.name.replace(/\.[^.]+$/,""),pages,ts:Date.now()});toast("Fail disimpan ✓")}catch(e){console.error(e);toast("Gagal memproses fail. Cuba sambung ke internet sekali, kemudian cuba semula.",4000)}}
     st("");renderItin()};inp.click()}
 async function renameFile(id){const f=await getFile(id);if(!f)return;const n=prompt("Nama fail:",f.name);if(!n||!n.trim())return;f.name=n.trim();await putFile(f);renderItin()}
+/* ===================== TEMPAT ISTIMEWA ===================== */
+const TP_AREA=[{k:"madinah",n:"Madinah"},{k:"makkah",n:"Makkah"},{k:"luar",n:"Badar & Taif"}];
+const TEMPAT=[
+/* ---------- MADINAH ---------- */
+{id:"nabawi",a:"madinah",g:"Masjid Nabawi",n:"Masjid Nabawi",ar:"المسجد النبوي",ll:[24.4672,39.6112],q:"Masjid an-Nabawi Madinah",kw:["nabawi"],
+ s:"Dibina oleh Rasulullah ﷺ bersama para sahabat sebaik tiba di Madinah semasa hijrah (1 H). Pada asalnya masjid kecil berdinding batu-bata lumpur dan berbumbung pelepah tamar; kini antara masjid terbesar di dunia. Ia salah satu daripada tiga masjid yang disyariatkan untuk diziarahi.",
+ k:["Solat di Masjid Nabawi lebih baik daripada 1,000 solat di masjid lain, kecuali Masjidil Haram (HR al-Bukhari & Muslim).","Masjid ini menempatkan Raudhah serta makam Rasulullah ﷺ, Abu Bakar dan Umar r.a."],
+ m:["Masuk dengan kaki kanan & baca doa masuk masjid.","Solat tahiyatul masjid 2 rakaat.","Perbanyakkan solat fardu berjemaah, membaca al-Quran, berzikir & berselawat.","Beri salam kepada Rasulullah ﷺ dengan penuh adab."],d:["masuk","keluar"]},
+{id:"raudhah",a:"madinah",g:"Masjid Nabawi",n:"Raudhah",ar:"الروضة الشريفة",ll:null,q:"Rawdah Masjid Nabawi",kw:["raudhah","rawdah"],
+ s:"Kawasan di antara mimbar Rasulullah ﷺ dan rumah baginda (bilik Aisyah r.a., kini makam baginda). Kini ditandai dengan permaidani berwarna hijau, berbeza daripada permaidani merah di bahagian lain masjid.",
+ k:["Sabda Rasulullah ﷺ: \"Antara rumahku dan mimbarku adalah satu taman daripada taman-taman syurga\" (HR al-Bukhari & Muslim)."],
+ m:["Tempah slot masuk melalui aplikasi Nusuk dan hadir mengikut masa yang diberi.","Solat sunat (cth: 2 rakaat) dan berdoa dengan khusyuk.","Masa di dalam terhad — utamakan doa yang paling penting, dan beri ruang kepada jemaah lain.","Jangan berasak atau bertolak-tolak."],d:[]},
+{id:"makamnabi",a:"madinah",g:"Masjid Nabawi",n:"Makam Rasulullah ﷺ, Abu Bakar & Umar",ar:"الحجرة النبوية",ll:null,q:"Prophet's Tomb Masjid Nabawi",kw:["makam rasulullah"],
+ s:"Rasulullah ﷺ dimakamkan di bilik Aisyah r.a. (al-Hujrah an-Nabawiyyah), tempat baginda wafat pada 12 Rabiulawal 11 H. Abu Bakar as-Siddiq dan Umar al-Khattab r.a. dimakamkan di sebelah baginda. Kini berada di bawah Kubah Hijau.",
+ k:["Jemaah melalui laluan di hadapan makam dan memberi salam kepada Rasulullah ﷺ, kemudian kepada Abu Bakar dan Umar r.a."],
+ m:["Berjalan perlahan, rendahkan suara (al-Hujurat 49:2).","Beri salam & berselawat; kemudian beri salam kepada Abu Bakar & Umar.","Berdoa menghadap kiblat, bukan menghadap makam.","Jangan menyentuh atau mengusap pagar/dinding makam."],d:["salamnabi","salamsahabat"]},
+{id:"baqi",a:"madinah",g:"Sekitar Masjid Nabawi",n:"Perkuburan Baqi'",ar:"بقيع الغرقد",ll:[24.4673,39.6141],q:"Al-Baqi Cemetery Madinah",kw:["baqi"],
+ s:"Tanah perkuburan utama Madinah sejak zaman Rasulullah ﷺ, bersebelahan Masjid Nabawi. Di sini dimakamkan ribuan sahabat, antaranya Uthman bin Affan r.a., isteri-isteri Rasulullah ﷺ (kecuali Khadijah dan Maimunah), puteri-puteri baginda, anakanda baginda Ibrahim, serta Hasan bin Ali r.a.",
+ k:["Rasulullah ﷺ sering menziarahi Baqi' dan mendoakan ahlinya (HR Muslim)."],
+ m:["Baca doa ziarah kubur & doakan ahli Baqi'.","Biasanya dibuka untuk jemaah lelaki selepas Subuh dan Asar; wanita lazimnya tidak dibenarkan masuk — ikut arahan petugas.","Tiada solat atau amalan khusus di atas kubur."],d:["kubur"]},
+{id:"saqifah",a:"madinah",g:"Sekitar Masjid Nabawi",n:"Saqifah Bani Sa'idah",ar:"سقيفة بني ساعدة",ll:[24.4693,39.6097],q:"Saqifah Bani Saidah Madinah",kw:["saqifah"],
+ s:"Dewan berbumbung milik kabilah Bani Sa'idah (Ansar). Sejurus selepas kewafatan Rasulullah ﷺ (11 H), para sahabat Ansar dan Muhajirin berhimpun di sini dan bersepakat membaiah Abu Bakar as-Siddiq r.a. sebagai khalifah pertama. Kini sebuah taman kecil di barat laut Masjid Nabawi.",
+ k:["Simbol perpaduan umat Islam ketika saat paling genting selepas kewafatan Rasulullah ﷺ."],
+ m:["Tiada amalan khusus — tempat mengambil iktibar tentang musyawarah dan perpaduan."],d:[]},
+{id:"quba",a:"madinah",g:"Ziarah luar kota Madinah",n:"Masjid Quba'",ar:"مسجد قباء",ll:[24.4393,39.6172],q:"Quba Mosque Madinah",kw:["quba"],
+ s:"Masjid pertama yang dibina dalam Islam, diasaskan oleh Rasulullah ﷺ ketika singgah di Quba' dalam perjalanan hijrah ke Madinah (1 H). Disebut dalam al-Quran sebagai masjid yang diasaskan atas dasar takwa (at-Taubah 9:108).",
+ k:["Sesiapa yang bersuci di rumahnya, kemudian datang ke Masjid Quba' dan solat di dalamnya, baginya pahala seperti umrah (HR Ibn Majah & at-Tirmizi).","Rasulullah ﷺ mengunjungi Masjid Quba' setiap hari Sabtu, berjalan kaki atau berkenderaan, dan solat dua rakaat (HR al-Bukhari & Muslim)."],
+ m:["Berwuduk dari hotel sebelum bertolak.","Solat sunat 2 rakaat di dalam masjid."],d:[]},
+{id:"qiblatain",a:"madinah",g:"Ziarah luar kota Madinah",n:"Masjid Qiblatain",ar:"مسجد القبلتين",ll:[24.4842,39.5790],q:"Masjid al-Qiblatain Madinah",kw:["qiblatain"],
+ s:"\"Masjid Dua Kiblat\". Pada tahun 2 H, ketika solat berjemaah di sini, turun perintah menukar arah kiblat dari Baitul Maqdis ke Kaabah (al-Baqarah 2:144), lalu jemaah berpusing arah dalam solat yang sama.",
+ k:["Peristiwa ini menandakan kemuliaan Kaabah sebagai kiblat umat Islam hingga hari kiamat."],
+ m:["Tiada amalan khusus; solat tahiyatul masjid jika masuk.","Renungi ketaatan para sahabat yang segera mengikut perintah Allah."],d:[]},
+{id:"uhud",a:"madinah",g:"Ziarah luar kota Madinah",n:"Jabal Uhud & Makam Syuhada Uhud",ar:"جبل أحد",ll:[24.5014,39.6122],q:"Uhud Martyrs Cemetery Madinah",kw:["uhud"],
+ s:"Lokasi Perang Uhud (3 H). Kemenangan awal umat Islam bertukar menjadi ujian apabila pasukan pemanah meninggalkan Bukit Rumah (Jabal 'Ainain) tanpa izin. Seramai 70 sahabat syahid, termasuk bapa saudara Rasulullah ﷺ, Hamzah bin Abdul Muttalib r.a., serta Mus'ab bin Umair r.a. Mereka dimakamkan di kaki Jabal Uhud.",
+ k:["Sabda Rasulullah ﷺ: \"Uhud ialah gunung yang mencintai kita dan kita mencintainya\" (HR al-Bukhari & Muslim)."],
+ m:["Baca doa ziarah kubur & beri salam kepada para syuhada.","Ambil iktibar tentang ketaatan kepada pimpinan dan bahaya cinta dunia."],d:["kubur"]},
+{id:"khandak",a:"madinah",g:"Ziarah luar kota Madinah",n:"Masjid 7 (Perang Khandak)",ar:"المساجد السبعة",ll:[24.4774,39.5951],q:"Seven Mosques Madinah",kw:["masjid 7","khandak","masjid tujuh"],
+ s:"Tapak Perang Khandak/Ahzab (5 H). Atas cadangan Salman al-Farisi r.a., umat Islam menggali parit di utara Madinah untuk menghadapi gabungan 10,000 tentera musuh. Masjid-masjid kecil di sini dibina di tapak kubu para sahabat. Masjid al-Fath dikaitkan dengan tempat Rasulullah ﷺ berdoa memohon kemenangan.",
+ k:["Diriwayatkan Rasulullah ﷺ berdoa di sini selama tiga hari (Isnin hingga Rabu), lalu doanya dimakbulkan (HR Ahmad)."],
+ m:["Tiada amalan khusus; boleh berdoa dengan hajat masing-masing.","Renungi kesabaran dan kerjasama para sahabat."],d:[]},
+{id:"kurma",a:"madinah",g:"Ziarah luar kota Madinah",n:"Kebun Kurma (Ajwa)",ar:"تمر العجوة",ll:null,q:"Ajwa date farm Madinah",kw:["kurma"],
+ s:"Madinah terkenal dengan kebun kurma sejak zaman Rasulullah ﷺ. Kurma Ajwa — berwarna gelap dan lembut — ialah kurma istimewa Madinah.",
+ k:["Sabda Rasulullah ﷺ: \"Sesiapa yang memakan tujuh biji kurma Ajwa pada waktu pagi, dia tidak akan dimudaratkan oleh racun dan sihir pada hari itu\" (HR al-Bukhari & Muslim)."],
+ m:["Amalkan makan 7 biji kurma Ajwa pada waktu pagi.","Beli secukupnya sebagai buah tangan — semak harga dan berat."],d:[]},
+/* ---------- MAKKAH: dalam Masjidil Haram ---------- */
+{id:"haram",a:"makkah",g:"Masjidil Haram",n:"Masjidil Haram & Kaabah",ar:"المسجد الحرام",ll:[21.4225,39.8262],q:"Masjid al-Haram Makkah",kw:["masjidil haram","tawaf"],
+ s:"Kaabah ialah rumah ibadah pertama yang dibina untuk manusia (Ali Imran 3:96), dibina semula oleh Nabi Ibrahim dan Nabi Ismail a.s. (al-Baqarah 2:127). Masjidil Haram mengelilinginya dan menjadi kiblat seluruh umat Islam.",
+ k:["Solat di Masjidil Haram lebih baik daripada 100,000 solat di masjid lain (HR Ahmad & Ibn Majah)."],
+ m:["Perbanyakkan tawaf sunat — amalan yang hanya boleh dilakukan di sini.","Solat fardu berjemaah, iktikaf, membaca al-Quran & minum air zamzam."],d:["masukHaram","kaabah"]},
+{id:"hajaraswad",a:"makkah",g:"Masjidil Haram",n:"Hajar Aswad & Rukun Yamani",ar:"الحجر الأسود",ll:null,q:"Black Stone Kaaba",kw:["hajar aswad","rukun yamani"],
+ s:"Hajar Aswad ialah batu hitam di penjuru timur Kaabah, titik permulaan dan pengakhiran setiap pusingan tawaf. Rukun Yamani ialah penjuru Kaabah yang menghala ke Yaman, sebelum sampai ke Hajar Aswad.",
+ k:["Rasulullah ﷺ mengucup Hajar Aswad; Umar r.a. berkata dia menciumnya kerana mengikut sunnah Rasulullah ﷺ (HR al-Bukhari & Muslim).","Antara Rukun Yamani dan Hajar Aswad, Rasulullah ﷺ membaca Rabbanā ātinā… (HR Abu Daud)."],
+ m:["Istilam (isyarat dengan tangan) setiap kali melintasi garisan Hajar Aswad — tidak perlu berasak untuk mencium.","Sentuh Rukun Yamani jika mudah; jika tidak, teruskan berjalan tanpa isyarat."],d:["istilam","rabbana"]},
+{id:"multazam",a:"makkah",g:"Masjidil Haram",n:"Multazam",ar:"الملتزم",ll:null,q:"Multazam Kaaba",kw:["multazam"],
+ s:"Dinding Kaabah di antara Hajar Aswad dan pintu Kaabah, kira-kira 2 meter lebar.",
+ k:["Antara tempat yang mustajab untuk berdoa. Diriwayatkan sahabat merapatkan dada, pipi dan tangan ke dinding ini ketika berdoa (HR Abu Daud & Ibn Majah)."],
+ m:["Berdoa dengan rendah diri; jika sesak, berdoa menghadapnya dari jauh — tidak perlu berasak.","Lihat doa Multazam setiap pusingan dalam Panduan."],d:["multazam"]},
+{id:"hijir",a:"makkah",g:"Masjidil Haram",n:"Hijir Ismail",ar:"حجر إسماعيل",ll:null,q:"Hijr Ismail Kaaba",kw:["hijir ismail"],
+ s:"Kawasan separa bulatan berdinding rendah di sebelah utara Kaabah. Ia sebahagian daripada binaan asal Kaabah yang tidak dapat disempurnakan oleh Quraisy kerana kekurangan dana halal.",
+ k:["Aisyah r.a. diperintah oleh Rasulullah ﷺ untuk solat di Hijir, kerana ia sebahagian daripada Kaabah (HR Abu Daud & at-Tirmizi)."],
+ m:["Solat sunat di dalamnya jika berpeluang — sama seperti solat di dalam Kaabah.","Ingat: tawaf mesti di luar Hijir Ismail; tawaf melalui dalamnya tidak sah."],d:[]},
+{id:"maqam",a:"makkah",g:"Masjidil Haram",n:"Maqam Ibrahim",ar:"مقام إبراهيم",ll:null,q:"Maqam Ibrahim",kw:["maqam ibrahim"],
+ s:"Batu tempat Nabi Ibrahim a.s. berdiri ketika membina Kaabah, dengan kesan tapak kaki baginda. Kini dalam bekas kaca berbingkai emas di hadapan pintu Kaabah.",
+ k:["Allah berfirman: \"Dan jadikanlah Maqam Ibrahim itu tempat solat\" (al-Baqarah 2:125)."],
+ m:["Solat sunat tawaf 2 rakaat di belakangnya jika mudah; jika sesak, di mana-mana dalam masjid."],d:["maqam","niatSolatTawaf"]},
+{id:"safamarwah",a:"makkah",g:"Masjidil Haram",n:"Bukit Safa & Marwah",ar:"الصفا والمروة",ll:null,q:"Safa Marwa Makkah",kw:["safa","marwah","sa'ie"],
+ s:"Dua bukit kecil tempat Hajar, ibu Nabi Ismail a.s., berlari-lari sebanyak tujuh kali mencari air untuk anaknya, sehingga terpancar air zamzam. Kini dalam bangunan Mas'a yang berbumbung dan berhawa dingin.",
+ k:["Safa dan Marwah ialah antara syiar Allah (al-Baqarah 2:158). Sa'ie di antaranya ialah rukun umrah."],
+ m:["Lihat langkah & bacaan sa'ie dalam Panduan dan tab Kira."],d:["safa","zikirBukit"]},
+{id:"zamzam",a:"makkah",g:"Masjidil Haram",n:"Air Zamzam",ar:"ماء زمزم",ll:null,q:"Zamzam Makkah",kw:["zamzam"],
+ s:"Mata air yang terpancar untuk Hajar dan Nabi Ismail a.s. Telaganya kini di bawah lantai Masjidil Haram; airnya diedarkan melalui tong-tong di seluruh masjid.",
+ k:["Air zamzam itu menurut niat peminumnya (HR Ibn Majah & Ahmad).","Ia makanan yang mengenyangkan dan penawar penyakit (HR Muslim & at-Tabarani)."],
+ m:["Minum sambil berdiri menghadap kiblat, dengan niat hajat.","Baca doa minum air zamzam."],d:["zamzam"]},
+/* ---------- MAKKAH: sekitar Masjidil Haram ---------- */
+{id:"babsalam",a:"makkah",g:"Ziarah sekitar Masjidil Haram",n:"Pintu as-Salam",ar:"باب السلام",ll:null,q:"Bab al-Salam Masjid al-Haram",kw:["pintu as-salam","bab as-salam"],
+ s:"Pintu tradisional yang dikaitkan dengan laluan Rasulullah ﷺ memasuki Masjidil Haram (dahulunya Bab Bani Syaibah). Lokasinya telah berubah mengikut perluasan masjid; kini berhampiran kawasan Mas'a.",
+ k:["Ramai jemaah memilih masuk melaluinya mengikut kebiasaan, namun masuk melalui mana-mana pintu adalah sah."],
+ m:["Masuk dengan kaki kanan & baca doa memasuki Masjidil Haram."],d:["masukHaram"]},
+{id:"abuqubais",a:"makkah",g:"Ziarah sekitar Masjidil Haram",n:"Jabal Abu Qubais & tapak rumah sahabat",ar:"جبل أبي قبيس",ll:null,q:"Jabal Abu Qubais Makkah",kw:["qubais","saidina abbas","abu lahab","rumah abu bakar"],
+ s:"Jabal Abu Qubais ialah bukit di sebelah timur Masjidil Haram, berhampiran Bukit Safa — kini dibangunkan sebagai istana. Di sekitarnya terletak tapak rumah bapa saudara Rasulullah ﷺ, al-Abbas r.a.; tapak rumah Abu Lahab (yang dikecam dalam Surah al-Masad); dan tapak rumah Abu Bakar as-Siddiq r.a. di kawasan Misfalah, tempat Rasulullah ﷺ dan Abu Bakar bertolak secara rahsia pada malam hijrah (HR al-Bukhari).",
+ k:["Tapak-tapak ini kini telah dibangunkan semula; nilainya pada sejarah dan pengajaran."],
+ m:["Tiada amalan khusus — renungi pengorbanan Abu Bakar r.a. dan akibat permusuhan terhadap kebenaran."],d:[]},
+{id:"masjidjin",a:"makkah",g:"Ziarah sekitar Masjidil Haram",n:"Masjid Jin",ar:"مسجد الجن",ll:[21.4317,39.8288],q:"Masjid al-Jinn Makkah",kw:["masjid jin"],
+ s:"Dikaitkan dengan tempat sekumpulan jin mendengar bacaan al-Quran oleh Rasulullah ﷺ lalu beriman dan berbaiah kepada baginda — peristiwa yang dirakam dalam Surah al-Jin (72:1–2) dan al-Ahqaf (46:29). Terletak berhampiran Perkuburan Ma'la.",
+ k:["Bukti risalah Rasulullah ﷺ untuk manusia dan jin."],
+ m:["Tiada amalan khusus; solat tahiyatul masjid jika masuk."],d:[]},
+{id:"maulid",a:"makkah",g:"Ziarah sekitar Masjidil Haram",n:"Tempat kelahiran Rasulullah ﷺ",ar:"مولد النبي ﷺ",ll:null,q:"Makkah Al Mukarramah Library",kw:["kelahiran rasulullah"],
+ s:"Rasulullah ﷺ dilahirkan di Makkah pada bulan Rabiulawal, Tahun Gajah (±570 M). Tapak rumah kelahiran baginda dipercayai terletak di lokasi Perpustakaan Makkah al-Mukarramah sekarang, berhampiran Bukit Marwah.",
+ k:["Mengingatkan permulaan kehidupan insan termulia yang diutus sebagai rahmat bagi sekalian alam (al-Anbiya' 21:107)."],
+ m:["Perbanyakkan selawat; tiada amalan khusus di tapak ini."],d:[]},
+{id:"mala",a:"makkah",g:"Ziarah sekitar Masjidil Haram",n:"Perkuburan Ma'la",ar:"مقبرة المعلاة",ll:[21.4334,39.8286],q:"Jannat al-Mualla Makkah",kw:["ma'la"],
+ s:"Tanah perkuburan utama Makkah. Di sini dimakamkan isteri pertama Rasulullah ﷺ, Saidatina Khadijah binti Khuwailid r.a., serta datuk baginda Abdul Muttalib dan bapa saudara baginda Abu Talib.",
+ k:["Khadijah r.a. ialah wanita pertama memeluk Islam dan antara wanita terbaik di syurga (HR al-Bukhari & Muslim)."],
+ m:["Baca doa ziarah kubur dari pagar luar."],d:["kubur"]},
+/* ---------- MAKKAH: ziarah manasik & miqat ---------- */
+{id:"thur",a:"makkah",g:"Ziarah luar Makkah",n:"Jabal Thur (Gua Thur)",ar:"جبل ثور",ll:[21.3772,39.8497],q:"Jabal Thawr Makkah",kw:["jabal thur","thur"],
+ s:"Gua di puncak Jabal Thur, tempat Rasulullah ﷺ dan Abu Bakar as-Siddiq r.a. bersembunyi selama tiga malam ketika memulakan hijrah ke Madinah, sedang orang Quraisy memburu mereka hingga ke mulut gua.",
+ k:["Allah merakamkan: \"…ketika dia berkata kepada sahabatnya: Janganlah engkau berdukacita, sesungguhnya Allah bersama kita\" (at-Taubah 9:40)."],
+ m:["Biasanya dilihat dari kaki bukit sahaja. Tiada amalan khusus — renungi tawakal & persahabatan Abu Bakar r.a."],d:[]},
+{id:"arafah",a:"makkah",g:"Ziarah luar Makkah",n:"Padang Arafah & Jabal Rahmah",ar:"عرفات وجبل الرحمة",ll:[21.3549,39.9841],q:"Jabal al-Rahmah Arafat",kw:["arafah","jabal rahmah"],
+ s:"Arafah ialah tempat wukuf, rukun haji yang paling utama pada 9 Zulhijjah. Rasulullah ﷺ menyampaikan Khutbah Wida' di sini (10 H). Jabal Rahmah ialah bukit kecil di tengahnya; kisah pertemuan Nabi Adam dan Hawa di situ masyhur dalam masyarakat, tetapi tiada sandaran yang kukuh.",
+ k:["Sabda Rasulullah ﷺ: \"Haji itu ialah Arafah\" (HR at-Tirmizi, Abu Daud & lain-lain).","Sebaik-baik doa ialah doa pada hari Arafah (HR at-Tirmizi)."],
+ m:["Tiada ibadah khusus ketika ziarah di luar musim haji; tidak disyariatkan mendaki Jabal Rahmah untuk tujuan ibadah.","Doakan agar dijemput menunaikan haji."],d:[]},
+{id:"namirah",a:"makkah",g:"Ziarah luar Makkah",n:"Masjid Namirah",ar:"مسجد نمرة",ll:[21.3517,39.9667],q:"Namirah Mosque Arafat",kw:["namirah"],
+ s:"Dibina di tempat Rasulullah ﷺ menyampaikan khutbah dan solat jamak Zuhur-Asar pada hari Arafah. Bahagian hadapan masjid berada di luar sempadan Arafah, manakala bahagian belakangnya di dalam Arafah.",
+ k:["Khutbah Arafah disampaikan di sini setiap musim haji."],
+ m:["Tiada amalan khusus ketika ziarah."],d:[]},
+{id:"muzdalifah",a:"makkah",g:"Ziarah luar Makkah",n:"Muzdalifah (Masy'aril Haram)",ar:"مزدلفة",ll:[21.3833,39.9364],q:"Masjid Mashar al-Haram Muzdalifah",kw:["muzdalifah"],
+ s:"Lembah di antara Arafah dan Mina, tempat jemaah haji bermalam (mabit) selepas wukuf dan mengutip batu untuk melontar. Masjid Masy'aril Haram terletak di sini.",
+ k:["\"…berzikirlah kepada Allah di Masy'aril Haram\" (al-Baqarah 2:198)."],
+ m:["Tiada amalan khusus ketika ziarah di luar musim haji."],d:[]},
+{id:"mina",a:"makkah",g:"Ziarah luar Makkah",n:"Mina",ar:"منى",ll:[21.4206,39.8727],q:"Jamarat Bridge Mina",kw:["mina"],
+ s:"Lembah di timur Makkah, dikenali sebagai 'kota khemah'. Jemaah haji bermalam di sini pada hari-hari Tasyriq dan melontar di tiga Jamrah — mengenang Nabi Ibrahim a.s. menolak godaan syaitan.",
+ k:["Masjid al-Khaif di Mina ialah tempat Rasulullah ﷺ solat semasa haji."],
+ m:["Tiada amalan khusus ketika ziarah di luar musim haji."],d:[]},
+{id:"hira",a:"makkah",g:"Ziarah luar Makkah",n:"Jabal Nur (Gua Hira')",ar:"جبل النور – غار حراء",ll:[21.4576,39.8593],q:"Cave Hira Jabal al-Nour",kw:["jabal nur","gua hira"],
+ s:"Gua kecil di puncak Jabal Nur, tempat Rasulullah ﷺ beruzlah dan beribadah sebelum kenabian. Di sinilah baginda menerima wahyu pertama melalui Malaikat Jibril pada usia 40 tahun.",
+ k:["Wahyu pertama: \"Bacalah dengan nama Tuhanmu yang menciptakan…\" (al-'Alaq 96:1–5)."],
+ m:["Mendaki ±1–1.5 jam dan curam — hanya jika sihat; bawa air.","Tiada solat atau amalan khusus di dalam gua."],d:[]},
+{id:"jiranah",a:"makkah",g:"Miqat umrah",n:"Masjid Ji'ranah",ar:"مسجد الجعرانة",ll:[21.5636,39.9551],q:"Masjid al-Jiranah",kw:["ji'ranah","jiranah"],
+ s:"Tempat Rasulullah ﷺ berihram untuk umrah selepas Perang Hunain (8 H) — salah satu daripada empat umrah baginda (HR al-Bukhari & Muslim). Kini miqat bagi jemaah di Makkah yang ingin mengerjakan umrah tambahan.",
+ k:["Berihram dari tempat Rasulullah ﷺ sendiri berihram."],
+ m:["Mandi sunat, pakai ihram, solat sunat ihram 2 rakaat, kemudian berniat umrah & talbiah."],d:["niat","talbiah"]},
+{id:"tanim",a:"makkah",g:"Miqat umrah",n:"Masjid Tan'im (Masjid Aisyah)",ar:"مسجد التنعيم",ll:[21.4643,39.7783],q:"Masjid Aisha Taneem",kw:["tan'im","tanim"],
+ s:"Miqat terdekat dari Masjidil Haram (±7 km), di luar sempadan Tanah Haram. Aisyah r.a. berihram untuk umrah dari sini atas arahan Rasulullah ﷺ selepas haji wada' (HR al-Bukhari & Muslim).",
+ k:["Miqat paling mudah bagi umrah tambahan dari Makkah."],
+ m:["Mandi sunat, pakai ihram, solat sunat ihram 2 rakaat, kemudian berniat umrah & talbiah."],d:["niat","talbiah"]},
+{id:"hudaibiyah",a:"makkah",g:"Miqat umrah",n:"Hudaibiyah",ar:"الحديبية",ll:[21.4417,39.6136],q:"Al-Hudaybiyah Mosque",kw:["hudaibiyah"],
+ s:"Pada 6 H, Rasulullah ﷺ dan ±1,400 sahabat yang ingin mengerjakan umrah dihalang Quraisy di sini. Para sahabat berbaiah setia di bawah sebatang pohon (Bai'ah ar-Ridhwan), diikuti Perjanjian Hudaibiyah yang disebut Allah sebagai 'kemenangan yang nyata'.",
+ k:["\"Sesungguhnya Allah telah reda terhadap orang-orang mukmin ketika mereka berbaiah kepadamu di bawah pohon…\" (al-Fath 48:18)."],
+ m:["Digunakan sebagai miqat umrah — mandi sunat, pakai ihram, solat sunat ihram & berniat.","Renungi kesabaran & hikmah strategi Rasulullah ﷺ."],d:["niat","talbiah"]},
+/* ---------- BADAR & TAIF ---------- */
+{id:"badar",a:"luar",g:"Badar",n:"Badar — Makam Syuhada, Jabal Malaikat & Masjid al-'Arish",ar:"بدر",ll:null,q:"Badr Martyrs Cemetery",kw:["badar"],
+ s:"Perang Badar berlaku pada 17 Ramadan 2 H — 313 tentera Islam menewaskan ±1,000 tentera Quraisy. Seramai 14 sahabat syahid dan dimakamkan di sini. Jabal Malaikat dikaitkan dengan turunnya bantuan malaikat. Masjid al-'Arish dibina di tapak pondok (al-'arish) tempat Rasulullah ﷺ mengatur strategi dan berdoa bersungguh-sungguh memohon kemenangan.",
+ k:["\"Dan sesungguhnya Allah telah menolong kamu dalam peperangan Badar, sedang kamu ketika itu orang yang lemah…\" (Ali Imran 3:123).","Allah membantu dengan seribu malaikat yang datang berturut-turut (al-Anfal 8:9)."],
+ m:["Baca doa ziarah kubur & beri salam kepada para syuhada Badar.","Renungi kekuatan doa, tawakal dan pertolongan Allah."],d:["kubur"]},
+{id:"ibnabbas",a:"luar",g:"Taif",n:"Masjid Abdullah ibn Abbas",ar:"مسجد عبد الله بن عباس",ll:[21.2716,40.4229],q:"Abdullah ibn Abbas Mosque Taif",kw:["ibn abbas"],
+ s:"Masjid utama di Taif, bersebelahan makam Abdullah ibn Abbas r.a. — sepupu Rasulullah ﷺ yang digelar 'Turjuman al-Quran' (pentafsir al-Quran). Beliau wafat di Taif pada 68 H.",
+ k:["Rasulullah ﷺ mendoakannya: \"Ya Allah, fahamkanlah dia dalam agama dan ajarkanlah dia takwil (tafsir)\" (HR al-Bukhari & Ahmad)."],
+ m:["Solat tahiyatul masjid; doa ziarah kubur dari luar kawasan makam."],d:["kubur"]},
+{id:"addas",a:"luar",g:"Taif",n:"Masjid Addas & Masjid Ku'",ar:"مسجد عداس",ll:null,q:"Masjid Addas Taif",kw:["addas","ku'"],
+ s:"Pada tahun ke-10 kenabian, Rasulullah ﷺ berdakwah ke Taif tetapi dihalau dan dilontar batu sehingga berdarah. Baginda berlindung di sebuah kebun, lalu Addas — seorang hamba Nasrani dari Nineveh — membawakan anggur dan memeluk Islam setelah mendengar baginda menyebut Nabi Yunus a.s. Masjid Addas dibina di kawasan tersebut; Masjid Ku' pula dikaitkan oleh cerita setempat dengan tempat baginda berehat.",
+ k:["Ketika malaikat gunung menawarkan untuk menghempap penduduk Taif, Rasulullah ﷺ menolak dan berharap keturunan mereka kelak menyembah Allah (HR al-Bukhari & Muslim)."],
+ m:["Tiada amalan khusus — renungi kesabaran dan sifat pemaaf Rasulullah ﷺ dalam berdakwah."],d:[]}
+];
+let tpArea="madinah";
+function kwHit(txt,k){return new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])","i").test(txt)}
+function tpMatchDays(t){const out=[];sortedDays().forEach((d,i)=>{const txt=(d.title+" "+(d.items||[]).join(" ")).toLowerCase();if(t.kw.some(k=>kwHit(txt,k)))out.push(i+1)});return out}
+function renderTempat(){
+  const list=TEMPAT.filter(t=>t.a===tpArea);let last="";
+  let h=`<div class="seg" style="margin-top:8px">${TP_AREA.map(a=>`<button class="${a.k===tpArea?"on":""}" onclick="tpArea='${a.k}';renderTempat()">${a.n}</button>`).join("")}</div>
+  <div class="card mut" style="font-size:14px">📖 Bacaan ringkas sejarah, kelebihan &amp; amalan di tempat-tempat istimewa. Ziarah tempat bersejarah bukan sebahagian daripada rukun umrah; jaga adab — elak mengusap dinding, mengambil batu/tanah atau amalan yang tiada sandaran.</div>`;
+  for(const t of list){if(t.g!==last){h+=`<h2 class="sec">${esc(t.g)}</h2>`;last=t.g}const days=tpMatchDays(t);
+    h+=`<button class="card place" style="width:100%;text-align:left;margin:8px 0;cursor:pointer" onclick="openTempat('${t.id}')"><div class="th" style="font-size:24px">${t.ll?"📍":"🕌"}</div><div class="pi"><b style="white-space:normal">${esc(t.n)}</b><span dir="rtl" lang="ar" style="font-family:'Amiri',serif;font-size:16px">${t.ar}</span>${days.length?`<div><span class="pill y" style="margin-top:4px">🗓️ Itinerari: Hari ${days.join(", ")}</span></div>`:""}</div><span style="font-size:22px;color:var(--mut)">›</span></button>`}
+  $("#tempatBox").innerHTML=h}
+function openTempat(id){const t=TEMPAT.find(x=>x.id===id);if(!t)return;const days=tpMatchDays(t);
+  openModal(`${mhead(esc(t.n))}<div dir="rtl" lang="ar" style="font-family:'Amiri',serif;font-size:26px;color:var(--gold2);margin:-4px 0 6px">${t.ar}</div>
+  ${days.length?`<span class="pill y">🗓️ Dalam itinerari anda: Hari ${days.join(", ")}</span>`:""}
+  <div class="btns" style="margin-top:12px">${t.ll?`<button class="btn pri" onclick="history.back();setTimeout(()=>navTo({id:'tp_${t.id}',type:'lain',name:${esc(JSON.stringify(t.n))},lat:${t.ll[0]},lng:${t.ll[1]},acc:0,note:'Lokasi anggaran — guna Google Maps untuk arah jalan yang tepat.'}),150)">🧭 Bawa saya ke sana</button>`:""}<a class="btn grn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.q)}">🗺️ Google Maps</a></div>
+  <h2 class="sec">Sejarah</h2><div class="card" style="margin:6px 0;text-align:justify">${esc(t.s)}</div>
+  <h2 class="sec">Kelebihan</h2><div class="card" style="margin:6px 0"><ul style="margin:0;padding-left:20px">${t.k.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul></div>
+  <h2 class="sec">Amalan &amp; adab</h2><div class="card" style="margin:6px 0"><ul style="margin:0;padding-left:20px">${t.m.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul></div>
+  ${t.d.length?`<h2 class="sec">Bacaan berkaitan</h2>${t.d.map(doaCard).join("")}`:""}`,true)}
+
 /* ===================== DOKUMEN PERJALANAN ===================== */
 const DOCT=[{k:"pasport",n:"Pasport",ic:"🛂"},{k:"visa",n:"Visa umrah",ic:"📑"},{k:"tiket",n:"Tiket / Boarding pass",ic:"🎫"},{k:"nusuk",n:"Permit Nusuk",ic:"🕋"},{k:"insurans",n:"Insurans",ic:"🛡️"},{k:"vaksin",n:"Kad vaksin",ic:"💉"},{k:"hotel",n:"Tempahan hotel",ic:"🏨"},{k:"ic",n:"Kad pengenalan",ic:"🪪"},{k:"lain",n:"Lain-lain",ic:"📄"}];
 const docT=k=>DOCT.find(d=>d.k===k)||DOCT[DOCT.length-1];
@@ -992,7 +1160,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v1.9 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v2.0 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
