@@ -180,6 +180,7 @@ body.light .doa .rm{color:#8a6d12}
 .place-pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;color:#fff;margin-right:4px}
 .pdfpages img{width:100%;display:block;margin:0 0 8px;border-radius:6px;background:#fff}
 .zoomwrap{overflow:auto;-webkit-overflow-scrolling:touch}
+.qmk{display:inline-flex;align-items:center;justify-content:center;min-width:1.25em;height:1.25em;padding:0 .12em;margin:0 .18em;border:1.5px solid;border-radius:50%;font-family:'Amiri',serif;font-size:.62em;line-height:1;vertical-align:.12em;box-sizing:border-box}
 /* Menu grid */
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu .tile{min-height:110px;font-size:15px}
@@ -332,7 +333,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v2.3 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v2.4 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -1084,24 +1085,34 @@ async function qGetPage(p){await qLoadLocal();if(QD&&QD.pages[p])return {ayahs:Q
 function qOpen(p){qPage=Math.max(1,Math.min(QPAGES,p||S.quranPage||1));go("quran")}
 async function renderQuran(){const box=$("#quranBox");if(!box)return;await qLoadLocal();
   const k=KH();const p=qPage;S.quranPage=p;save();
-  box.innerHTML=`<div class="row" style="margin-top:8px;gap:8px"><button class="btn sm" onclick="qJump()">🔢 M/s ${p}</button><button class="btn sm" onclick="qSurahList()">📜 Surah</button><button class="btn sm" onclick="qFont(1)" aria-label="Besarkan">A+</button><button class="btn sm" onclick="qFont(-1)" aria-label="Kecilkan">A−</button></div>
-  ${QD?"":`<div class="card" style="border-color:var(--gold)"><b>Baca tanpa internet</b><div class="mut" style="font-size:14px">Muat turun teks al-Quran sekali (±2 MB, guna WiFi) supaya boleh dibaca di mana-mana tanpa data.</div><button class="btn pri sm" style="margin-top:8px" onclick="qDownload()">⬇️ Muat turun al-Quran</button><div id="qStat" class="mut" style="margin-top:6px"></div></div>`}
-  <div class="card" id="qPageBox" style="padding:18px 16px;margin-top:10px"><div class="mut" style="text-align:center">⏳ Memuatkan…</div></div>
+  box.innerHTML=`<div class="row" style="margin-top:8px;gap:8px"><button class="btn sm" onclick="qJump()">🔢 M/s ${p}</button><button class="btn sm" onclick="qSurahList()">📜 Surah</button><button class="btn sm" onclick="qFont(1)" aria-label="Besarkan">A+</button><button class="btn sm" onclick="qFont(-1)" oncontextmenu="event.preventDefault();qAutoFit()" aria-label="Kecilkan">A−</button><button class="btn sm" onclick="qAutoFit()" aria-label="Muat satu skrin">⤢</button><button class="btn sm" onclick="qTheme()" aria-label="Tukar tema">${QTH[qTh()].ic}</button></div>
+  <div id="qPageBox" style="margin:10px -6px 0;padding:14px 12px 10px;border-radius:14px;background:${QTH[qTh()].bg};color:${QTH[qTh()].tx};border:1px solid ${QTH[qTh()].bd};box-shadow:0 2px 10px rgba(0,0,0,.18)"><div style="text-align:center;opacity:.6">⏳ Memuatkan…</div></div>
   <div class="btns" style="margin-top:4px"><button class="btn" style="flex:1" onclick="qGo(1)">‹ M/s ${Math.min(QPAGES,p+1)}</button><button class="btn" style="flex:1" onclick="qGo(-1)">M/s ${Math.max(1,p-1)} ›</button></div>
+  ${QD?"":`<div class="card" style="border-color:var(--gold)"><b>Baca tanpa internet</b><div class="mut" style="font-size:14px">Muat turun teks al-Quran sekali (±2 MB, guna WiFi) supaya boleh dibaca di mana-mana tanpa data.</div><button class="btn pri sm" style="margin-top:8px" onclick="qDownload()">⬇️ Muat turun al-Quran</button><div id="qStat" class="mut" style="margin-top:6px"></div></div>`}
   ${(k||KJ())?`<button class="btn pri blk" style="margin-top:10px;min-height:60px;font-size:18px" onclick="qDone()">✅ Berhenti di sini — simpan kemajuan (m/s ${p})</button>`:`<button class="btn grn blk" style="margin-top:10px" onclick="go('khatam')">📖 Tetapkan sasaran khatam</button>`}
   <div class="mut" style="font-size:12px;text-align:center;margin:10px 0">Teks Rasm Uthmani: Tanzil Project (tanzil.net) melalui alquran.cloud · Penomboran Mushaf Madinah 604 m/s</div>`;
-  try{const d=await qGetPage(p);if(qPage!==p)return;const sm={};d.surahs.forEach(s=>sm[s.n]=s);let h="",juz=d.ayahs[0]?.j;
-    h+=`<div class="row mut" style="font-size:13px;margin-bottom:8px"><span class="grow">Juzuk ${juz}</span><span>${d.ayahs[0]?esc(sm[d.ayahs[0].s]?.en||""):""}</span></div><div lang="ar" dir="rtl" style="font-family:'Amiri Quran','Amiri',serif;font-size:var(--ar);line-height:2.25;text-align:justify;text-align-last:center">`;
+  try{const d=await qGetPage(p);if(qPage!==p)return;const sm={};d.surahs.forEach(s=>sm[s.n]=s);const T=QTH[qTh()];let h="",juz=d.ayahs[0]?.j;
+    const body=`lang="ar" dir="rtl" class="qtx" style="font-family:'Amiri Quran','Amiri',serif;line-height:2.05;text-align:justify;text-align-last:start;word-spacing:1px"`;
+    h+=`<div style="display:flex;justify-content:space-between;font-size:14px;opacity:.75;margin:0 2px 6px"><span>Surah ${d.ayahs[0]?esc(sm[d.ayahs[0].s]?.en||""):""}</span><span>Juz' ${juz}</span></div><div ${body}>`;
     for(const a of d.ayahs){let t=a.t;
-      if(a.a===1){const s=sm[a.s];h+=`</div><div style="margin:14px 0 8px;padding:8px;border:1.5px solid var(--gold);border-radius:12px;text-align:center"><div lang="ar" dir="rtl" style="font-family:'Amiri',serif;font-size:24px;color:var(--gold2)">${esc(s?.name||"")}</div><div class="mut" style="font-size:12px">${esc(s?.en||"")}${s?.ay?` · ${s.ay} ayat`:""}</div></div>`;
-        if(a.s!==1&&a.s!==9&&t.startsWith(BASM)){t=t.slice(BASM.length).trim();h+=`<div lang="ar" dir="rtl" style="font-family:'Amiri Quran','Amiri',serif;font-size:calc(var(--ar) * .9);text-align:center;margin-bottom:6px">${BASM}</div>`}
-        h+=`<div lang="ar" dir="rtl" style="font-family:'Amiri Quran','Amiri',serif;font-size:var(--ar);line-height:2.25;text-align:justify;text-align-last:center">`}
-      h+=`${esc(t)} <span style="color:var(--gold);white-space:nowrap">﴿${arNum(a.a)}﴾</span>${a.sj?' <span style="color:var(--gold)">۩</span>':""} `}
-    h+=`</div>`;$("#qPageBox").innerHTML=h}
+      if(a.a===1){const s=sm[a.s];h+=`</div><div style="margin:8px 0 4px;padding:6px;border:2px double ${T.mk};border-radius:10px;text-align:center"><div lang="ar" dir="rtl" style="font-family:'Amiri',serif;font-size:22px;color:${T.mk}">${esc(s?.name||"")}</div></div>`;
+        if(a.s!==1&&a.s!==9&&t.startsWith(BASM)){t=t.slice(BASM.length).trim();h+=`<div lang="ar" dir="rtl" class="qtx" style="font-family:'Amiri Quran','Amiri',serif;text-align:center;line-height:2">${BASM}</div>`}
+        h+=`<div ${body}>`}
+      h+=`${esc(t)}<span class="qmk" style="border-color:${T.mk};color:${T.tx}">${arNum(a.a)}</span>${a.sj?`<span style="color:${T.mk}"> ۩</span>`:""} `}
+    h+=`</div><div style="text-align:center;font-size:15px;opacity:.7;margin-top:6px">${arNum(p)}</div>`;$("#qPageBox").innerHTML=h;qFit()}
   catch(e){$("#qPageBox").innerHTML=`<div class="empty">Halaman ini belum dimuat turun dan tiada internet.<br>Muat turun al-Quran sekali untuk bacaan tanpa internet.</div>`}
   const pb=$("#qPageBox");if(pb){let x0=null;pb.ontouchstart=e=>{x0=e.touches[0].clientX};pb.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>70)qGo(dx>0?1:-1);x0=null}}}
+const QTH={light:{ic:"☀️",n:"Putih",bg:"#fffef9",tx:"#141414",mk:"#9a7412",bd:"#e7e1cf"},sepia:{ic:"📜",n:"Sepia",bg:"#f6edd6",tx:"#2b2116",mk:"#8a5a12",bd:"#e2d3ad"},night:{ic:"🌙",n:"Malam",bg:"#0e0f0f",tx:"#e9e6dc",mk:"#d4af37",bd:"#2a2a2a"}};
+function qTh(){return QTH[S.settings.qTheme]?S.settings.qTheme:"light"}
+function qTheme(){const ks=Object.keys(QTH);S.settings.qTheme=ks[(ks.indexOf(qTh())+1)%ks.length];save();toast("Tema: "+QTH[qTh()].n);renderQuran()}
+function qFit(){const pb=$("#qPageBox");if(!pb)return;const els=pb.querySelectorAll(".qtx");
+  const set=px=>els.forEach(e=>e.style.fontSize=px+"px");
+  if(!S.settings.qAuto&&S.settings.qFont){set(S.settings.qFont);return}
+  const avail=window.innerHeight-pb.getBoundingClientRect().top-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav"))||72)-12;
+  let lo=16,hi=40;while(hi-lo>.5){const m=(lo+hi)/2;set(m);if(pb.scrollHeight<=avail)lo=m;else hi=m}set(Math.floor(lo*2)/2);S.settings._qFitPx=Math.floor(lo*2)/2}
 function qGo(d){qPage=Math.max(1,Math.min(QPAGES,qPage+d));window.scrollTo(0,0);renderQuran()}
-function qFont(d){S.settings.fontAr=Math.max(22,Math.min(52,S.settings.fontAr+d*3));save();applyTheme()}
+function qFont(d){const cur=S.settings.qFont||S.settings._qFitPx||26;S.settings.qFont=Math.max(16,Math.min(52,cur+d*2));S.settings.qAuto=false;save();qFit();toast(`Saiz ${S.settings.qFont}px · ⤢ untuk muat satu skrin`,2500)}
+function qAutoFit(){S.settings.qAuto=true;S.settings.qFont=0;save();qFit();toast("Muat satu skrin ✓")}
 function qJump(){const v=prompt("Pergi ke muka surat (1–604) atau juzuk (cth: j5):",qPage);if(!v)return;const m=v.trim().toLowerCase();const n=parseInt(m.replace(/^j/,""),10);if(!n)return;qPage=m.startsWith("j")?juzStart(Math.min(30,n)):Math.min(QPAGES,n);renderQuran()}
 async function qSurahList(){await qLoadLocal();if(!QD){toast("Senarai surah tersedia selepas al-Quran dimuat turun",3500);qJump();return}
   openModal(`${mhead("Senarai Surah")}${QD.surahs.map(s=>`<button class="card row" style="width:100%;text-align:left;margin:6px 0;padding:12px 14px;cursor:pointer" onclick="history.back();setTimeout(()=>{qPage=${s.page};renderQuran()},120)"><span class="pill">${s.n}</span><span class="grow"><b>${esc(s.en)}</b><span class="mut" style="font-size:12px"> · ${s.ay} ayat · m/s ${s.page}</span></span><span lang="ar" dir="rtl" style="font-family:'Amiri',serif;font-size:20px">${esc(s.name)}</span></button>`).join("")}`,true)}
@@ -1380,7 +1391,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v2.3 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v2.4 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
