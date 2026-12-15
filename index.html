@@ -257,6 +257,7 @@ body.light .doa .rm{color:#8a6d12}
     <div style="margin-top:12px;font-size:15px" id="hNext"></div>
   </div>
   <div id="hItin"></div>
+  <div id="hKhatam"></div>
   <div id="hDoa"></div>
   <div id="hSetup"></div>
   <div class="tiles">
@@ -320,6 +321,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="go('semak')"><span class="ic">✅</span>Senarai Semak</button>
     <button class="tile" onclick="go('galeri')"><span class="ic">📷</span>Galeri Penting</button>
     <button class="tile" onclick="go('pasangan')"><span class="ic">👨‍👩‍👧</span>Waris</button>
+    <button class="tile" onclick="go('khatam')"><span class="ic">📖</span>Khatam al-Quran</button>
     <button class="tile" onclick="go('tempat')"><span class="ic">🕌</span>Tempat Istimewa</button>
     <button class="tile" onclick="go('dokumen')"><span class="ic">🛂</span>Dokumen</button>
     <button class="tile" onclick="go('itin')"><span class="ic">🗓️</span>Itinerari</button>
@@ -330,7 +332,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v2.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v2.1 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -347,6 +349,9 @@ body.light .doa .rm{color:#8a6d12}
 
 <!-- ============ PARTNER ============ -->
 <section class="page" id="p-pasangan"><div id="partnerBox"></div></section>
+
+<!-- ============ KHATAM ============ -->
+<section class="page" id="p-khatam"><div id="khatamBox"></div></section>
 
 <!-- ============ TEMPAT ISTIMEWA ============ -->
 <section class="page" id="p-tempat"><div id="tempatBox"></div></section>
@@ -507,7 +512,7 @@ const TYPE2CAT={hotel:"Hotel",pintu:"Pintu",temu:"Pertemuan",lain:"Lain-lain"};
 
 /* ===================== STATE ===================== */
 const LS="umrahkami_v1";
-const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},itin:{title:"",days:[]},waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
+const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},itin:{title:"",days:[]},khatam:null,khatamId:"",waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
@@ -543,12 +548,12 @@ function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geo
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
-const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],tempat:["Tempat Istimewa","Sejarah · kelebihan · amalan"],dokumen:["Dokumen Perjalanan","Pasport · visa · tiket"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
-const NAVOF={tempat:"lagi",dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
+const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan","Langkah demi langkah"],kira:["Kiraan","Tawaf & Sa'ie"],lokasi:["Lokasi Penting","Hotel · Pintu · Titik temu"],lagi:["Lagi","Menu lain"],semak:["Senarai Semak","Persediaan & harian"],galeri:["Galeri Penting","Gambar rujukan"],pasangan:["Waris","Waris utama & waris lain"],kecemasan:["Kecemasan","Nombor penting"],khatam:["Khatam al-Quran","Penjejak bacaan & kumpulan"],tempat:["Tempat Istimewa","Sejarah · kelebihan · amalan"],dokumen:["Dokumen Perjalanan","Pasport · visa · tiket"],itin:["Itinerari","Jadual perjalanan"],apps:["Apps Penting","Buka app lain dengan satu tekan"],tetapan:["Tetapan","Maklumat diri & app"]};
+const NAVOF={khatam:"lagi",tempat:"lagi",dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
 window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
-function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tempat:renderTempat,tetapan:renderSettings}[p]||(()=>{}))()}
+function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tempat:renderTempat,khatam:renderKhatam,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
 
@@ -570,6 +575,7 @@ function renderHome(){
   $("#hNext").innerHTML=nx?`Seterusnya: <b style="color:var(--gold2)">${nx.t}</b> <a href="#" onclick="go('guide');openStep('${nx.id}');return false" style="color:#fff">→ lihat</a>`:`🤲 <b>Alhamdulillah, umrah selesai.</b> Semoga mabrurah.`;
   $("#hSetup").innerHTML=(!s.name||!s.partnerPhone)?`<div class="card" style="border-color:var(--gold)"><b>Lengkapkan tetapan dahulu</b><div class="mut">Nama, telefon waris utama &amp; mutawwif diperlukan untuk SOS dan Kad Saya Sesat.</div><button class="btn pri sm" style="margin-top:10px" onclick="go('tetapan')">Buka Tetapan</button></div>`:"";
   renderHomeItin();
+  renderHomeKhatam();
   getDocs().then(d=>{const el=$("#hDocN");if(el&&d.length)el.textContent=`${d.length} dokumen disimpan · tekan untuk buka`});
   {const el=$("#hDoa");const days=sortedDays();const t=todayISO();const before=!days.length||t<days[0].date;
    if(el){if(before){const k=PRE_KEYS[Math.floor(Date.now()/864e5)%PRE_KEYS.length];el.innerHTML=`<h2 class="sec" style="margin-top:4px">Doa Hari Ini</h2>${doaCard(k)}<button class="btn sm" style="margin-bottom:6px" onclick="go('guide');setTimeout(()=>{const d=document.querySelector('#guidePre details');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},120)">🤲 Lihat semua doa persediaan</button>`}else el.innerHTML=""}}
@@ -901,6 +907,88 @@ function uploadItinFile(){const inp=document.createElement("input");inp.type="fi
     await putFile({id:uid(),name:f.name.replace(/\.[^.]+$/,""),pages,ts:Date.now()});toast("Fail disimpan ✓")}catch(e){console.error(e);toast("Gagal memproses fail. Cuba sambung ke internet sekali, kemudian cuba semula.",4000)}}
     st("");renderItin()};inp.click()}
 async function renameFile(id){const f=await getFile(id);if(!f)return;const n=prompt("Nama fail:",f.name);if(!n||!n.trim())return;f.name=n.trim();await putFile(f);renderItin()}
+/* ===================== PENJEJAK KHATAM ===================== */
+const KHATAM_API=""; // URL Web App Google Apps Script (Google Sheet kemajuan kumpulan)
+const QPAGES=604;
+const juzStart=j=>j<=1?1:Math.min(QPAGES,20*(j-1)+2);
+const juzOf=p=>p<=21?1:Math.min(30,Math.floor((p-2)/20)+1);
+const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+function KH(){return S.khatam}
+function khEnsureId(){if(!S.khatamId){S.khatamId="u"+(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).replace(/[^a-z0-9]/g,"");save()}return S.khatamId}
+function khStats(){const k=KH();if(!k)return null;const t=todayISO();
+  const done=Math.max(0,Math.min(k.end,k.page)-(k.start-1)),total=k.end-k.start+1;
+  if(!k.dayStart||k.dayStart.date!==t){k.dayStart={date:t,page:Math.max(k.page,k.start-1)};save()}
+  const left=Math.max(0,k.end-Math.max(k.dayStart.page,k.start-1));
+  const daysLeft=Math.max(1,dayDiff(t,k.target)+1);
+  const daily=Math.ceil(left/daysLeft);
+  const goal=Math.min(k.end,Math.max(k.dayStart.page,k.start-1)+daily);
+  return {done,total,pct:Math.round(done/total*100),daysLeft,daily,perSolat:Math.ceil(daily/5),goal,remainToday:Math.max(0,goal-Math.max(k.page,k.start-1)),finished:k.page>=k.end,juz:juzOf(Math.max(k.page,k.start))}}
+function renderHomeKhatam(){const el=$("#hKhatam");if(!el)return;const k=KH();if(!k){el.innerHTML="";return}const st=khStats();
+  el.innerHTML=`<button class="card" style="width:100%;text-align:left;cursor:pointer;margin-top:12px" onclick="go('khatam')"><div class="row"><span style="font-size:28px">📖</span><div class="grow"><b>Khatam al-Quran · ${st.pct}%</b><div class="mut" style="font-size:14px">${st.finished?"🎉 Alhamdulillah, khatam!":st.remainToday?`Hari ini: baca hingga m/s <b style="color:var(--gold)">${st.goal}</b> (${st.remainToday} lagi)`:"✅ Sasaran hari ini tercapai"}</div></div><span style="font-size:22px">›</span></div><div class="prog" style="margin-top:10px;background:var(--card2)"><i style="width:${st.pct}%"></i></div></button>`}
+let khRows=null,khBusy=false;
+async function khApi(params){if(!KHATAM_API)throw new Error("noapi");const r=await fetch(KHATAM_API+"?"+new URLSearchParams(params));const j=await r.json();if(!j.ok)throw new Error(j.err||"ralat");return j}
+async function khSync(){const k=KH();if(!k||!k.group||!KHATAM_API)return;if(!navigator.onLine){k.pending=true;save();return}
+  try{const j=await khApi({a:"update",code:k.group.code,group:k.group.name,id:khEnsureId(),name:k.name||S.settings.name||"Ahli",start:k.start,end:k.end,page:k.page});k.pending=false;save();khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){k.pending=true;save()}}
+async function khLoadGroup(){const k=KH();if(!k||!k.group||!KHATAM_API)return;try{const j=await khApi({a:"group",code:k.group.code,id:khEnsureId()});khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){}}
+window.addEventListener("online",()=>{const k=KH();if(k&&k.pending)khSync()});
+function renderKhatam(){const k=KH();const box=$("#khatamBox");
+  if(!k){box.innerHTML=`<div class="hero" style="margin-top:8px"><div class="greet">Penjejak Khatam</div><div class="nm">Khatam al-Quran sepanjang perjalanan</div><div style="font-size:14px">Tetapkan sasaran — app mengira bacaan harian &amp; selepas setiap solat.</div></div><button class="btn pri blk" onclick="khSetup()">📖 Mula sasaran khatam</button><div class="card mut" style="font-size:14px">Rujukan: Mushaf Uthmani standard 604 muka surat, 30 juzuk. Baca daripada mushaf atau app al-Quran anda; app ini menjejak kemajuan sahaja.</div>`;return}
+  const st=khStats();
+  let h=`<div class="hero" style="margin-top:8px"><div class="greet">${k.start===1&&k.end===QPAGES?"Khatam penuh":`Juzuk ${juzOf(k.start)}–${juzOf(k.end)}`} · sasaran ${esc(fmtDay(k.target))}</div><div class="nm" style="font-size:40px;margin:2px 0">${st.pct}%</div><div class="prog"><i style="width:${st.pct}%"></i></div><div style="font-size:14px;margin-top:8px">Muka surat terakhir: <b>${Math.max(k.page,k.start-1)||"—"}</b> · Juzuk ${st.juz} · ${st.done}/${st.total} m/s</div></div>`;
+  h+=st.finished?`<div class="card" style="border-color:var(--gold);text-align:center"><div style="font-size:40px">🎉</div><b>Alhamdulillah, khatam!</b><div class="mut">Semoga menjadi syafaat dan pemberat amal.</div></div>`:
+   `<div class="card"><div class="row"><div class="grow"><div class="mut" style="font-size:13px">SASARAN HARI INI</div><div style="font-size:24px;font-weight:800">Hingga m/s ${st.goal}</div><div class="mut">${st.remainToday?`${st.remainToday} m/s lagi · ±${st.perSolat} m/s selepas setiap solat fardu`:"✅ Tercapai — teruskan jika mampu"}</div></div><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--gold)">${st.daysLeft}</div><div class="mut" style="font-size:12px">hari lagi</div></div></div></div>`;
+  h+=`<button class="btn pri blk" style="min-height:64px;font-size:19px" onclick="khUpdate()">✍️ Kemas kini bacaan</button>`;
+  // group
+  h+=`<h2 class="sec">Kumpulan Khatam</h2>`;
+  if(!KHATAM_API)h+=`<div class="card mut">Fungsi kumpulan belum diaktifkan.</div>`;
+  else if(!k.group)h+=`<div class="card"><div class="mut" style="font-size:14px">Khatam bersama pasangan, keluarga atau rakan sekumpulan — masing-masing boleh melihat kemajuan ahli lain.</div><div class="btns" style="margin-top:10px"><button class="btn grn" onclick="khCreateGroup()">➕ Cipta kumpulan</button><button class="btn" onclick="khJoinPrompt()">🔑 Sertai dengan kod</button></div></div>`;
+  else{const rows=(khRows||[]).slice().sort((a,b)=>((b.page-b.start)/(b.end-b.start+1))-((a.page-a.start)/(a.end-a.start+1)));
+    const tot=rows.reduce((s,r)=>s+Math.max(0,Math.min(r.end,r.page)-(r.start-1)),0);
+    h+=`<div class="card"><div class="row"><div class="grow"><b>${esc(k.group.name)}</b><div class="mut" style="font-size:13px">Kod: <b style="letter-spacing:2px">${k.group.code}</b>${rows.length?` · ${rows.length} ahli · ${tot} m/s dibaca bersama`:""}</div></div><button class="btn sm" onclick="khLoadGroup();toast('Memuat semula…')">🔄</button></div>
+    ${k.pending?`<div class="mut" style="font-size:13px;margin-top:6px">⏳ Kemajuan anda akan dihantar apabila ada internet.</div>`:""}
+    ${khRows==null?`<div class="mut" style="margin-top:10px">Memuatkan…</div>`:rows.map(r=>{const tt=r.end-r.start+1,dn=Math.max(0,Math.min(r.end,r.page)-(r.start-1)),pc=Math.round(dn/tt*100);return `<div style="margin-top:12px"><div class="row" style="font-size:15px"><b class="grow">${pc>=100?"🎉 ":""}${esc(r.name)}${r.me?' <span class="pill y">Saya</span>':""}</b><span>${pc}%</span></div><div class="prog" style="background:var(--card2);height:8px;margin:5px 0"><i style="width:${pc}%"></i></div><div class="mut" style="font-size:12px">${r.start===1&&r.end===QPAGES?"Khatam penuh":`Juzuk ${juzOf(r.start)}–${juzOf(r.end)}`} · m/s ${r.page||"—"} · ${r.updated?fmtDT(r.updated):""}</div></div>`}).join("")}
+    <button class="btn wa blk" style="margin-top:14px" onclick="khInvite()">🔗 Jemput ahli melalui WhatsApp</button></div>`}
+  h+=`<div class="btns" style="margin-top:10px"><button class="btn sm" onclick="khSetup(true)">⚙️ Ubah sasaran</button>${k.group?`<button class="btn sm" onclick="khLeave()">🚪 Keluar kumpulan</button>`:""}<button class="btn sm red" onclick="if(confirm('Padam penjejak khatam ini?')){khLeave(true);S.khatam=null;save();renderKhatam()}">🗑️</button></div>
+  ${k.log&&k.log.length?`<div class="card"><h3 style="font-size:15px">Rekod bacaan</h3><div class="log">${k.log.slice(-8).reverse().map(l=>`<div><span>${fmtDT(l.ts)}</span><span>m/s ${l.page}</span></div>`).join("")}</div></div>`:""}`;
+  box.innerHTML=h;
+  if(k.group&&khRows==null)khLoadGroup();}
+function khSetup(edit,afterJoin){const k=KH()||{};const t=todayISO();const days=sortedDays();const lastDay=days.length?days[days.length-1].date:t;
+  const full=!k.start||(k.start===1&&k.end===QPAGES);
+  openModal(`${mhead(edit?"Ubah sasaran khatam":"Sasaran khatam")}
+  <label class="f">Nama anda (dipaparkan dalam kumpulan)</label><input class="i" id="khN" value="${esc(k.name||S.settings.name||"")}" placeholder="cth: Fadhil">
+  <label class="f">Bahagian yang dibaca</label><select class="i" id="khMode" onchange="document.getElementById('khJ').style.display=this.value==='j'?'flex':'none'"><option value="f" ${full?"selected":""}>Khatam penuh (30 juzuk)</option><option value="j" ${full?"":"selected"}>Juzuk tertentu (khatam berkongsi)</option></select>
+  <div id="khJ" class="row" style="display:${full?"none":"flex"};margin-top:8px"><span>Juzuk</span><input class="i" type="number" id="khJ1" min="1" max="30" value="${k.start?juzOf(k.start):1}" style="width:80px"><span>hingga</span><input class="i" type="number" id="khJ2" min="1" max="30" value="${k.end?juzOf(k.end):15}" style="width:80px"></div>
+  <label class="f">Tarikh sasaran khatam</label><input class="i" type="date" id="khT" value="${k.target||(lastDay>t?lastDay:t)}">
+  <label class="f">Muka surat terakhir yang sudah dibaca (0 jika baru mula)</label><input class="i" type="number" id="khP" min="0" max="604" value="${k.page!=null?k.page:0}">
+  <button class="btn pri blk" style="margin-top:14px" onclick="khSaveSetup(${afterJoin?"true":"false"})">💾 Simpan</button>`)}
+function khSaveSetup(afterJoin){const mode=$("#khMode").value;let start=1,end=QPAGES;
+  if(mode==="j"){const a=Math.max(1,Math.min(30,+$("#khJ1").value||1)),b=Math.max(a,Math.min(30,+$("#khJ2").value||a));start=juzStart(a);end=b>=30?QPAGES:juzStart(b+1)-1}
+  const target=$("#khT").value;if(!target){toast("Pilih tarikh sasaran");return}
+  const page=Math.max(0,Math.min(QPAGES,+$("#khP").value||0));const old=KH()||{};
+  S.khatam={...old,name:$("#khN").value.trim()||S.settings.name||"Ahli",start,end,target,page,dayStart:null,log:old.log||[],group:old.group||null};save();
+  const pj=window._khPendingJoin;window._khPendingJoin=null;
+  history.back();setTimeout(()=>{if(pj){khJoin(pj.code,pj.name);return}if(cur!=="khatam")go("khatam");else renderKhatam();khSync()},150);toast("Sasaran disimpan ✓")}
+function khUpdate(){const k=KH();const st=khStats();const cp=Math.max(k.page,k.start-1);
+  openModal(`${mhead("Kemas kini bacaan")}<label class="f">Saya sudah baca hingga muka surat</label><input class="i" type="number" id="khU" min="${k.start-1}" max="${k.end}" value="${cp}" style="font-size:32px;text-align:center;font-weight:800">
+  <div class="btns" style="margin-top:10px">${[1,5,10,20].map(n=>`<button class="btn sm" onclick="const e=$('#khU');e.value=Math.min(${k.end},(+e.value||0)+${n})">+${n}</button>`).join("")}<button class="btn sm" onclick="$('#khU').value=${st.goal}">Sasaran (${st.goal})</button></div>
+  <div class="mut" style="font-size:13px;margin-top:8px">Juzuk ${juzOf(Math.max(cp,k.start))} · sasaran hari ini m/s ${st.goal}</div>
+  <button class="btn pri blk" style="margin-top:14px" onclick="khSavePage()">💾 Simpan</button>`)}
+function khSavePage(){const k=KH();const v=Math.max(k.start-1,Math.min(k.end,parseInt($("#khU").value,10)||0));const was=k.page>=k.end;k.page=v;(k.log=k.log||[]).push({ts:Date.now(),page:v});if(k.log.length>200)k.log=k.log.slice(-200);save();history.back();vib(40);
+  setTimeout(()=>{renderKhatam();if(!was&&v>=k.end)toast("🎉 Alhamdulillah, khatam!",4000);else toast("Disimpan ✓")},150);khSync()}
+function khCode(){const A="ABCDFGHJKLMNPQRSTUVWXYZ23456789";let c="K";for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function khCreateGroup(){const n=prompt("Nama kumpulan khatam:",S.itin.title?"Khatam "+S.itin.title.split("·")[0].trim():"Khatam Umrah");if(!n||!n.trim())return;KH().group={code:khCode(),name:n.trim().slice(0,60)};khRows=null;save();renderKhatam();khSync()}
+function khJoinPrompt(){const c=(prompt("Masukkan kod kumpulan (cth: K7QX2M):")||"").trim().toUpperCase();if(!c)return;if(!/^K[A-Z0-9]{5}$/.test(c)){toast("Kod tidak sah");return}khJoin(c,"")}
+async function khJoin(code,name){if(!KH()){window._khPendingJoin={code,name};toast("Tetapkan sasaran anda dahulu");go("khatam");setTimeout(()=>khSetup(false,true),200);return}
+  if(KH().group&&KH().group.code!==code)await khLeave(true);
+  KH().group={code,name:name||"Kumpulan "+code};khRows=null;save();go("khatam");await khSync();const r=(khRows||[]).find(x=>!x.me&&x.group);if(r&&!name){KH().group.name=r.group;save();renderKhatam()}toast("Anda menyertai kumpulan ✓")}
+function khInvite(){const g=KH().group;const url=location.origin+location.pathname+"#khatam="+g.code+"~"+encodeURIComponent(g.name);
+  const text=`📖 Jom khatam al-Quran bersama dalam kumpulan "${g.name}"!\nTekan pautan ini untuk sertai melalui app Umrah Kami (kod: ${g.code}):\n${url}`;
+  if(navigator.share)navigator.share({title:"Kumpulan khatam",text}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+async function khLeave(silent){const k=KH();if(!k||!k.group)return;if(!silent&&!confirm("Keluar daripada kumpulan ini? Kemajuan anda dalam kumpulan akan dipadam."))return;
+  try{if(KHATAM_API)await khApi({a:"leave",code:k.group.code,id:khEnsureId()})}catch(e){}k.group=null;khRows=null;save();if(!silent)renderKhatam()}
+function checkKhatamLink(raw){const [code,nm]=raw.split("~");if(!/^K[A-Z0-9]{5}$/.test(code||"")){toast("Pautan kumpulan tidak sah");return}const name=decodeURIComponent(nm||"");
+  openModal(`${mhead("📖 Sertai kumpulan khatam?")}<div class="card"><b>${esc(name||"Kumpulan "+code)}</b><div class="mut">Kod: ${code}</div></div>${KH()&&KH().group&&KH().group.code!==code?`<div class="mut">⚠️ Anda akan keluar daripada kumpulan semasa (${esc(KH().group.name)}).</div>`:""}<div class="btns" style="margin-top:12px"><button class="btn pri" onclick="history.back();setTimeout(()=>khJoin('${code}',${esc(JSON.stringify(name))}),150)">✓ Sertai</button><button class="btn" onclick="history.back()">Batal</button></div>`)}
+
 /* ===================== TEMPAT ISTIMEWA ===================== */
 const TP_AREA=[{k:"madinah",n:"Madinah"},{k:"makkah",n:"Makkah"},{k:"luar",n:"Badar & Taif"}];
 const TEMPAT=[
@@ -1165,7 +1253,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v2.0 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v2.1 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
@@ -1191,11 +1279,12 @@ async function wipeAll(){if(!confirm("Padam SEMUA data (lokasi, gambar, senarai 
 
 /* ===================== INIT ===================== */
 applyTheme();
-const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("itin=")?rawHash.slice(5):null;
-const start=itinLink?"home":(rawHash||"home");
+const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("itin=")?rawHash.slice(5):null;const khLink=rawHash.startsWith("khatam=")?rawHash.slice(7):null;
+const start=(itinLink||khLink)?"home":(rawHash||"home");
 history.replaceState({p:"home"},"","#home");
 go(TITLES[start]&&start!=="home"?start:"home");
-setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else setTimeout(maybeAskInstall,600)},3000);
+setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else if(khLink)checkKhatamLink(khLink);else setTimeout(maybeAskInstall,600)},3000);
+if(S.khatam&&S.khatam.pending)setTimeout(khSync,4000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
