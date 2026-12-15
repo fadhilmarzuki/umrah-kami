@@ -333,7 +333,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v2.5 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v2.6 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -945,10 +945,16 @@ function renderHomeKhatam(){const el=$("#hKhatam");if(!el)return;const k=KH();
   const kjc=KJ()?(()=>{const t=kjStats();return `<button class="card" style="width:100%;text-align:left;cursor:pointer;margin-top:12px" onclick="go('khatam')"><div class="row"><span style="font-size:28px">🧩</span><div class="grow"><b>Khatam berkumpulan · Juzuk ${t.js.join(", ")||"—"}</b><div class="mut" style="font-size:14px">${!t.js.length?"Pilih juzuk anda":t.finished?"🎉 Bahagian anda selesai":t.remainToday?`Hari ini: ${t.remainToday} m/s lagi`:"✅ Sasaran hari ini tercapai"}</div></div><span style="font-size:22px">›</span></div><div class="prog" style="margin-top:10px;background:var(--card2)"><i style="width:${t.pct}%"></i></div></button>`})():"";
   if(!k){el.innerHTML=kjc;return}const st=khStats();
   el.innerHTML=kjc+`<button class="card" style="width:100%;text-align:left;cursor:pointer;margin-top:12px" onclick="go('khatam')"><div class="row"><span style="font-size:28px">📖</span><div class="grow"><b>Khatam al-Quran · ${st.pct}%</b><div class="mut" style="font-size:14px">${st.finished?"🎉 Alhamdulillah, khatam!":st.remainToday?`Hari ini: baca hingga m/s <b style="color:var(--gold)">${st.goal}</b> (${st.remainToday} lagi)`:"✅ Sasaran hari ini tercapai"}</div></div><span style="font-size:22px">›</span></div><div class="prog" style="margin-top:10px;background:var(--card2)"><i style="width:${st.pct}%"></i></div></button>`}
+/* --- metadata harian dikodkan dalam medan nama: Nama|YYMMDD(sasaran)|halamanMulaHari atau dJumlah|YYMMDD(hari) --- */
+const y6=iso=>(iso||"").slice(2).replace(/-/g,"");
+const fromY6=v=>v&&v.length===6?`20${v.slice(0,2)}-${v.slice(2,4)}-${v.slice(4,6)}`:"";
+function encNm(name,target,base,key){return `${String(name||"Ahli").replace(/\|/g,"/").slice(0,18)}|${y6(target)}|${base}|${y6(key)}`}
+function decNm(n){const p=String(n||"").split("|");if(p.length<4)return {name:p[0]||"Ahli"};const b=p[2];return {name:p[0],target:fromY6(p[1]),base:b.startsWith("d")?null:+b,baseDone:b.startsWith("d")?+b.slice(1):null,key:fromY6(p[3])}}
+function dayBar(dl){if(!dl)return "";const pc=dl.target?Math.min(100,Math.round(dl.read/dl.target*100)):100,ok=dl.read>=dl.target;return `<div class="row" style="font-size:12px;margin-top:4px;gap:8px"><span style="white-space:nowrap">Hari ini: <b style="color:${ok?"var(--ok)":"var(--gold)"}">${dl.read}/${dl.target} m/s</b>${ok?" ✅":""}</span><div class="prog grow" style="background:var(--card2);height:6px"><i style="width:${pc}%;background:${ok?"var(--ok)":"var(--gold)"}"></i></div></div>`}
 let khRows=null,khBusy=false;
 async function khApi(params){if(!KHATAM_API)throw new Error("noapi");const r=await fetch(KHATAM_API+"?"+new URLSearchParams(params));const j=await r.json();if(!j.ok)throw new Error(j.err||"ralat");return j}
 async function khSync(){const k=KH();if(!k||!k.group||!KHATAM_API)return;if(!navigator.onLine){k.pending=true;save();return}
-  try{const j=await khApi({a:"update",code:k.group.code,group:k.group.name,id:khEnsureId(),name:k.name||S.settings.name||"Ahli",start:k.start,end:k.end,page:k.page});k.pending=false;save();khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){k.pending=true;save()}}
+  try{const j=await khApi({a:"update",code:k.group.code,group:k.group.name,id:khEnsureId(),name:(khStats(),encNm(k.name||S.settings.name,k.target,k.dayStart.page,islamicDay().key)),start:k.start,end:k.end,page:k.page});k.pending=false;save();khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){k.pending=true;save()}}
 async function khLoadGroup(){const k=KH();if(!k||!k.group||!KHATAM_API)return;try{const j=await khApi({a:"group",code:k.group.code,id:khEnsureId()});khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){}}
 window.addEventListener("online",()=>{const k=KH();if(k&&k.pending)khSync()});
 function renderKhatam(){refreshLL();const k=KH();const box=$("#khatamBox");
@@ -967,7 +973,9 @@ function renderKhatam(){refreshLL();const k=KH();const box=$("#khatamBox");
     const tot=rows.reduce((s,r)=>s+Math.max(0,Math.min(r.end,r.page)-(r.start-1)),0);
     h+=`<div class="card"><div class="row"><div class="grow"><b>${esc(k.group.name)}</b><div class="mut" style="font-size:13px">Kod: <b style="letter-spacing:2px">${k.group.code}</b>${rows.length?` · ${rows.length} ahli · ${tot} m/s dibaca bersama`:""}</div></div><button class="btn sm" onclick="khLoadGroup();toast('Memuat semula…')">🔄</button></div>
     ${k.pending?`<div class="mut" style="font-size:13px;margin-top:6px">⏳ Kemajuan anda akan dihantar apabila ada internet.</div>`:""}
-    ${khRows==null?`<div class="mut" style="margin-top:10px">Memuatkan…</div>`:rows.map(r=>{const tt=r.end-r.start+1,dn=Math.max(0,Math.min(r.end,r.page)-(r.start-1)),pc=Math.round(dn/tt*100);return `<div style="margin-top:12px"><div class="row" style="font-size:15px"><b class="grow">${pc>=100?"🎉 ":""}${esc(r.name)}${r.me?' <span class="pill y">Saya</span>':""}</b><span>${pc}%</span></div><div class="prog" style="background:var(--card2);height:8px;margin:5px 0"><i style="width:${pc}%"></i></div><div class="mut" style="font-size:12px">${r.start===1&&r.end===QPAGES?"Khatam penuh":`Juzuk ${juzOf(r.start)}–${juzOf(r.end)}`} · m/s ${r.page||"—"} · ${r.updated?fmtDT(r.updated):""}</div></div>`}).join("")}
+    ${khRows==null?`<div class="mut" style="margin-top:10px">Memuatkan…</div>`:rows.map(r=>{const m=decNm(r.name),tt=r.end-r.start+1,dn=Math.max(0,Math.min(r.end,r.page)-(r.start-1)),pc=Math.round(dn/tt*100);
+      let dl=null;if(m.target){const ID=islamicDay(),cp=Math.max(r.start-1,Math.min(r.end,r.page));const today=m.key===ID.key&&m.base!=null;const base=today?Math.max(r.start-1,m.base):cp;const dLeft=Math.max(1,dayDiff(ID.key,m.target)+1);dl={read:today?Math.max(0,cp-base):0,target:Math.ceil(Math.max(0,r.end-base)/dLeft)}}
+      return `<div style="margin-top:14px"><div class="row" style="font-size:15px"><b class="grow">${pc>=100?"🎉 ":""}${esc(m.name)}${r.me?' <span class="pill y">Saya</span>':""}</b><span>${pc}%</span></div><div class="prog" style="background:var(--card2);height:8px;margin:5px 0"><i style="width:${pc}%"></i></div><div class="mut" style="font-size:12px">📖 <b>${dn}/${tt} m/s dibaca</b> · ${r.start===1&&r.end===QPAGES?"Khatam penuh":`Juzuk ${juzOf(r.start)}–${juzOf(r.end)}`} · terakhir m/s ${r.page||"—"} · ${r.updated?fmtDT(r.updated):""}</div>${pc<100?dayBar(dl):""}</div>`}).join("")}
     <button class="btn wa blk" style="margin-top:14px" onclick="khInvite()">🔗 Jemput ahli melalui WhatsApp</button></div>`}
   h+=`<div class="btns" style="margin-top:10px"><button class="btn sm" onclick="khSetup(true)">⚙️ Ubah sasaran</button>${k.group?`<button class="btn sm" onclick="khLeave()">🚪 Keluar kumpulan</button>`:""}<button class="btn sm red" onclick="if(confirm('Padam penjejak khatam ini?')){khLeave(true);S.khatam=null;save();renderKhatam()}">🗑️</button></div>
   ${k.log&&k.log.length?`<div class="card"><h3 style="font-size:15px">Rekod bacaan</h3><div class="log">${k.log.slice(-8).reverse().map(l=>`<div><span>${fmtDT(l.ts)}</span><span>m/s ${l.page}</span></div>`).join("")}</div></div>`:""}`;
@@ -1024,14 +1032,14 @@ function kjStats(){const k=KJ();if(!k)return null;const ID=islamicDay(),t=ID.key
   const daysLeft=Math.max(1,dayDiff(t,k.target)+1),daily=Math.ceil(Math.max(0,total-k.dayStart.done)/daysLeft);
   const next=js.find(j=>k.claims[j]<jRange(j)[1]);
   return {mgNext:ID.next,js,total,done,pct:total?Math.round(done/total*100):0,daysLeft,daily,remainToday:Math.max(0,k.dayStart.done+daily-done),finished:total>0&&done>=total,next,nextPage:next?Math.max(k.claims[next]+1,jRange(next)[0]):null}}
-function kjGroupStats(){const by={};(kjRows||[]).forEach(r=>{const j=juzOf(r.start);const[s,e]=jRange(j);if(r.start!==s)return;const d=Math.max(0,Math.min(e,r.page)-(s-1));if(!by[j]||d>by[j].d)by[j]={j,name:r.name,d,len:e-s+1,updated:r.updated}});
+function kjGroupStats(){const by={};(kjRows||[]).forEach(r=>{const j=juzOf(r.start);const[s,e]=jRange(j);if(r.start!==s)return;const d=Math.max(0,Math.min(e,r.page)-(s-1));if(!by[j]||d>by[j].d)by[j]={j,name:decNm(r.name).name,raw:r.name,d,len:e-s+1,updated:r.updated}});
   const k=KJ();if(k)Object.keys(k.claims).forEach(j=>{j=+j;const[s,e]=jRange(j);const d=Math.max(0,Math.min(e,k.claims[j])-(s-1));by[j]={j,name:k.name,d,len:e-s+1,mine:true}});
   const cells=[];let pages=0,jd=0;for(let j=1;j<=30;j++){const c=by[j];if(c){pages+=c.d;if(c.d>=c.len)jd++}cells.push(c||{j})}
   return {cells,pages,jd,claimed:Object.keys(by).length}}
 async function kjSync(){const k=KJ();if(!k||!KHATAM_API)return;if(!navigator.onLine){k.pending=true;save();return}
   const base=khEnsureId();try{
     for(const j of (k.release||[])){await khApi({a:"leave",code:k.group.code,id:base+"j"+pad2(j)})}k.release=[];
-    let last=null;for(const j of Object.keys(k.claims)){const[s,e]=jRange(+j);last=await khApi({a:"update",code:k.group.code,group:k.group.name,id:base+"j"+pad2(j),name:k.name,start:s,end:e,page:Math.max(s-1,k.claims[j])})}
+    let last=null;for(const j of Object.keys(k.claims)){const[s,e]=jRange(+j);last=await khApi({a:"update",code:k.group.code,group:k.group.name,id:base+"j"+pad2(j),name:(kjStats(),encNm(k.name,k.target,"d"+k.dayStart.done,islamicDay().key)),start:s,end:e,page:Math.max(s-1,k.claims[j])})}
     if(!last)last=await khApi({a:"group",code:k.group.code,id:base});kjRows=last.rows;k.pending=false;save();if(cur==="khatam")renderKhatam()}catch(e){k.pending=true;save()}}
 async function kjLoad(){const k=KJ();if(!k||!KHATAM_API)return;try{const j=await khApi({a:"group",code:k.group.code,id:khEnsureId()});kjRows=j.rows;if(!k.group.named&&j.rows[0]&&j.rows[0].group){k.group.name=j.rows[0].group;k.group.named=true;save()}if(cur==="khatam")renderKhatam()}catch(e){}}
 window.addEventListener("online",()=>{const k=KJ();if(k&&k.pending)kjSync()});
@@ -1041,12 +1049,22 @@ function kjSection(){const k=KJ();
   let h=`<h2 class="sec">Khatam Berkumpulan</h2><div class="card"><div class="row"><div class="grow"><b>${esc(k.group.name)}</b><div class="mut" style="font-size:13px">Kod: <b style="letter-spacing:2px">${k.group.code}</b> · sasaran ${esc(fmtDay(k.target))}</div></div><button class="btn sm" onclick="kjLoad();toast('Memuat semula…')" aria-label="Muat semula">🔄</button></div>
   <div style="margin-top:12px"><div class="row" style="font-size:15px"><b class="grow">${g.jd===30?"🎉 Khatam berkumpulan!":`${g.jd}/30 juzuk selesai`}</b><span>${Math.round(g.pages/QPAGES*100)}%</span></div><div class="prog" style="background:var(--card2);height:10px;margin:6px 0"><i style="width:${g.pages/QPAGES*100}%"></i></div><div class="mut" style="font-size:12px">${g.pages}/604 m/s · ${g.claimed}/30 juzuk sudah diambil${k.pending?" · ⏳ menunggu internet":""}</div></div>
   <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px">${g.cells.map(c=>{const dn=c.len&&c.d>=c.len,bg=dn?"#16a34a":c.len?(c.d>0?"rgba(212,175,55,.35)":"rgba(212,175,55,.15)"):"var(--card2)";return `<button onclick="kjCell(${c.j})" style="border:${c.mine?"2px solid var(--gold)":"1px solid var(--line)"};background:${bg};border-radius:10px;padding:6px 2px;min-height:58px;color:var(--tx);font:inherit;cursor:pointer"><div style="font-weight:800;font-size:16px">${c.j}</div><div style="font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.len?esc(c.mine?"Saya":c.name):"—"}</div>${c.len?`<div style="font-size:10px">${dn?"✓":Math.round(c.d/c.len*100)+"%"}</div>`:""}</button>`}).join("")}</div>
+  ${kjMembers()}
   <div class="mut" style="font-size:12px;margin-top:8px">⬜ belum diambil · 🟨 sedang dibaca · 🟩 selesai · bingkai emas = juzuk saya. Tekan kotak kosong untuk mengambil juzuk.</div></div>`;
   if(st.js.length)h+=`<div class="card"><div class="mut" style="font-size:13px">JUZUK SAYA: ${st.js.join(", ")} <span style="font-size:11px">· hari baharu bermula Maghrib (±${fmtHM(st.mgNext)})</span></div><div style="font-size:20px;font-weight:800;margin-top:4px">${st.finished?"🎉 Bahagian saya selesai!":`${st.done}/${st.total} m/s · ${st.pct}%`}</div>${st.finished?"":`<div class="mut">${st.remainToday?`Hari ini: ${st.remainToday} m/s lagi (±${Math.ceil(st.daily/5)} m/s selepas setiap solat)`:"✅ Sasaran hari ini tercapai"} · ${st.daysLeft} hari lagi</div>`}
     ${st.next?`<button class="btn grn blk" style="margin-top:10px;min-height:56px;font-size:17px" onclick="qOpen(${st.nextPage})">📖 Baca Juzuk ${st.next} — m/s ${st.nextPage}</button>`:""}</div>`;
   else h+=`<div class="card mut">Anda belum mengambil sebarang juzuk. Tekan kotak juzuk yang kosong di atas.</div>`;
   h+=`<div class="btns"><button class="btn wa" onclick="kjInvite()">🔗 Jemput ahli</button><button class="btn sm" onclick="kjSetup(true)">⚙️</button><button class="btn sm" onclick="kjLeave()">🚪 Keluar</button></div>`;
   return h}
+function kjMembers(){const k=KJ();const mem={};const ID=islamicDay();
+  (kjRows||[]).forEach(r=>{const j=juzOf(r.start);const[s,e]=jRange(j);if(r.start!==s)return;const m=decNm(r.name);const key=m.name;
+    if(k&&k.claims[j]!=null&&key===k.name)return;
+    const o=mem[key]=mem[key]||{name:key,js:[],done:0,total:0,meta:null,upd:0};o.js.push(j);o.total+=e-s+1;o.done+=Math.max(0,Math.min(e,r.page)-(s-1));if((r.updated||0)>=o.upd){o.upd=r.updated||0;o.meta=m}});
+  if(k&&Object.keys(k.claims).length){const st=kjStats();mem["__me"]={name:k.name,me:true,js:st.js,done:st.done,total:st.total,meta:{target:k.target,baseDone:k.dayStart.done,key:ID.key},upd:Date.now()}}
+  const list=Object.values(mem).sort((a,b)=>b.done/b.total-a.done/a.total);if(!list.length)return "";
+  return `<h3 style="font-size:15px;margin:16px 0 0">Ahli</h3>`+list.map(o=>{const pc=Math.round(o.done/o.total*100);let dl=null;const m=o.meta;
+    if(m&&m.target){const today=m.key===ID.key&&m.baseDone!=null;const base=today?m.baseDone:o.done;const dLeft=Math.max(1,dayDiff(ID.key,m.target)+1);dl={read:today?Math.max(0,o.done-base):0,target:Math.ceil(Math.max(0,o.total-base)/dLeft)}}
+    return `<div style="margin-top:12px"><div class="row" style="font-size:15px"><b class="grow">${pc>=100?"🎉 ":""}${esc(o.name)}${o.me?' <span class="pill y">Saya</span>':""}</b><span>${pc}%</span></div><div class="prog" style="background:var(--card2);height:8px;margin:5px 0"><i style="width:${pc}%"></i></div><div class="mut" style="font-size:12px">📖 <b>${o.done}/${o.total} m/s dibaca</b> · Juzuk ${o.js.sort((a,b)=>a-b).join(", ")}${o.upd&&!o.me?` · ${fmtDT(o.upd)}`:""}</div>${pc<100?dayBar(dl):""}</div>`}).join("")}
 function kjCell(j){const k=KJ();const g=kjGroupStats();const c=g.cells[j-1];
   if(k.claims[j]!=null){const[s,e]=jRange(j);openModal(`${mhead("Juzuk "+j+" (saya)")}<div class="mut">m/s ${s}–${e} · dibaca hingga m/s ${Math.max(s-1,k.claims[j])}</div><button class="btn grn blk" style="margin-top:12px" onclick="history.back();setTimeout(()=>qOpen(${Math.min(e,Math.max(k.claims[j]+1,s))}),150)">📖 Baca</button><button class="btn red blk" style="margin-top:8px" onclick="if(confirm('Lepaskan Juzuk ${j}? Kemajuan juzuk ini akan dipadam.')){kjRelease(${j});history.back()}">Lepaskan juzuk</button>`);return}
   if(c.len){toast(`Juzuk ${j} sudah diambil oleh ${c.name}`,3000);return}
@@ -1406,7 +1424,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v2.5 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v2.6 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
