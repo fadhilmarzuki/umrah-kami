@@ -911,7 +911,7 @@ function uploadItinFile(){const inp=document.createElement("input");inp.type="fi
     st("");renderItin()};inp.click()}
 async function renameFile(id){const f=await getFile(id);if(!f)return;const n=prompt("Nama fail:",f.name);if(!n||!n.trim())return;f.name=n.trim();await putFile(f);renderItin()}
 /* ===================== PENJEJAK KHATAM ===================== */
-const KHATAM_API=""; // URL Web App Google Apps Script (Google Sheet kemajuan kumpulan)
+const KHATAM_API="https://script.google.com/macros/s/AKfycby5pL1AADW9SdYACMtgO2gcOYkpYXyUGSjxXghX87fL8BLvGTCzeTYHmWcoKWA98y2h/exec"; // URL Web App Google Apps Script (Google Sheet kemajuan kumpulan)
 const QPAGES=604;
 const juzStart=j=>j<=1?1:Math.min(QPAGES,20*(j-1)+2);
 const juzOf=p=>p<=21?1:Math.min(30,Math.floor((p-2)/20)+1);
