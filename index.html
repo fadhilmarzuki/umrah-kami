@@ -333,7 +333,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v2.4 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v2.5 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -548,7 +548,7 @@ function compress(file,max=1400){return new Promise((res,rej)=>{const img=new Im
 function pickPhoto(cam){return new Promise(res=>{const inp=cam?$("#fCam"):$("#fGal");inp.value="";inp.onchange=async()=>{const f=inp.files[0];if(!f)return res(null);try{res(await compress(f))}catch(e){toast("Gagal membaca gambar");res(null)}};inp.click()})}
 
 /* ===================== GEO ===================== */
-function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("GPS tidak disokong"));let best=null,fin=false;const id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy){best=p;onUpd&&onUpd(p)}if(p.coords.accuracy<=12)done()},e=>{if(!best&&!fin){fin=true;navigator.geolocation.clearWatch(id);clearTimeout(t);rej(e)}},{enableHighAccuracy:true,maximumAge:0,timeout:ms});const t=setTimeout(done,ms);function done(){if(fin)return;fin=true;navigator.geolocation.clearWatch(id);clearTimeout(t);best?res(best):rej(new Error("Tiada isyarat GPS"))}})}
+function getFix(onUpd,ms=20000){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error("GPS tidak disokong"));let best=null,fin=false;const id=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.coords.accuracy){best=p;onUpd&&onUpd(p)}if(p.coords.accuracy<=12)done()},e=>{if(!best&&!fin){fin=true;navigator.geolocation.clearWatch(id);clearTimeout(t);rej(e)}},{enableHighAccuracy:true,maximumAge:0,timeout:ms});const t=setTimeout(done,ms);function done(){if(fin)return;fin=true;navigator.geolocation.clearWatch(id);clearTimeout(t);if(best){S.lastLL=[best.coords.latitude,best.coords.longitude];S.lastLLts=Date.now();save()}best?res(best):rej(new Error("Tiada isyarat GPS"))}})}
 function geoErr(e){if(e&&e.code===1)return"Kebenaran lokasi ditolak. Benarkan lokasi untuk app ini dalam tetapan pelayar.";return"Isyarat GPS lemah. Cuba di kawasan terbuka."}
 
 /* ===================== ROUTER ===================== */
@@ -919,14 +919,28 @@ const juzOf=p=>p<=21?1:Math.min(30,Math.floor((p-2)/20)+1);
 const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
 function KH(){return S.khatam}
 function khEnsureId(){if(!S.khatamId){S.khatamId="u"+(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).replace(/[^a-z0-9]/g,"");save()}return S.khatamId}
-function khStats(){const k=KH();if(!k)return null;const t=todayISO();
+/* --- hari Islam: bermula waktu Maghrib --- */
+function sunsetUTC(y,m,d,lat,lng){const rad=Math.PI/180;const doy=Math.round((Date.UTC(y,m,d)-Date.UTC(y,0,0))/864e5);const g=2*Math.PI/365*(doy-1);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec))/rad;
+  return Date.UTC(y,m,d)+(720-4*(lng-ha)-eq)*60000}
+function getLL(){if(S.lastLL)return S.lastLL;const h=S.places.find(p=>p.type==="hotel"&&p.lat);if(h)return [h.lat,h.lng];return -new Date().getTimezoneOffset()===180?[21.4225,39.8262]:[6.12,100.37]}
+function maghribOn(dt){const[lat,lng]=getLL();return sunsetUTC(dt.getFullYear(),dt.getMonth(),dt.getDate(),lat,lng)+2*60000}
+const isoOf=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+function islamicDay(){const now=new Date();const mg=maghribOn(now);
+  if(now.getTime()>=mg){const t=new Date(now);t.setDate(t.getDate()+1);return {key:isoOf(t),start:mg,next:maghribOn(t)}}
+  const y=new Date(now);y.setDate(y.getDate()-1);return {key:isoOf(now),start:maghribOn(y),next:mg}}
+function refreshLL(){if(!navigator.geolocation||(S.lastLLts&&Date.now()-S.lastLLts<6*3600e3))return;navigator.geolocation.getCurrentPosition(p=>{S.lastLL=[p.coords.latitude,p.coords.longitude];S.lastLLts=Date.now();save();if(cur==="khatam")renderKhatam()},()=>{},{enableHighAccuracy:false,timeout:8000,maximumAge:3600e3})}
+const fmtHM=ms=>new Date(ms).toLocaleTimeString("ms-MY",{hour:"numeric",minute:"2-digit"});
+function khStats(){const k=KH();if(!k)return null;const ID=islamicDay(),t=ID.key;
   const done=Math.max(0,Math.min(k.end,k.page)-(k.start-1)),total=k.end-k.start+1;
-  if(!k.dayStart||k.dayStart.date!==t){k.dayStart={date:t,page:Math.max(k.page,k.start-1)};save()}
+  {const before=(k.log||[]).filter(l=>l.ts<ID.start);const p0=before.length?before[before.length-1].page:(k.page0??(k.dayStart&&k.dayStart.page)??(k.start-1));k.dayStart={date:t,page:Math.max(p0,k.start-1)}}
   const left=Math.max(0,k.end-Math.max(k.dayStart.page,k.start-1));
   const daysLeft=Math.max(1,dayDiff(t,k.target)+1);
   const daily=Math.ceil(left/daysLeft);
   const goal=Math.min(k.end,Math.max(k.dayStart.page,k.start-1)+daily);
-  return {done,total,pct:Math.round(done/total*100),daysLeft,daily,perSolat:Math.ceil(daily/5),goal,remainToday:Math.max(0,goal-Math.max(k.page,k.start-1)),finished:k.page>=k.end,juz:juzOf(Math.max(k.page,k.start))}}
+  return {mgStart:ID.start,mgNext:ID.next,done,total,pct:Math.round(done/total*100),daysLeft,daily,perSolat:Math.ceil(daily/5),goal,remainToday:Math.max(0,goal-Math.max(k.page,k.start-1)),finished:k.page>=k.end,juz:juzOf(Math.max(k.page,k.start))}}
 function renderHomeKhatam(){const el=$("#hKhatam");if(!el)return;const k=KH();
   const kjc=KJ()?(()=>{const t=kjStats();return `<button class="card" style="width:100%;text-align:left;cursor:pointer;margin-top:12px" onclick="go('khatam')"><div class="row"><span style="font-size:28px">🧩</span><div class="grow"><b>Khatam berkumpulan · Juzuk ${t.js.join(", ")||"—"}</b><div class="mut" style="font-size:14px">${!t.js.length?"Pilih juzuk anda":t.finished?"🎉 Bahagian anda selesai":t.remainToday?`Hari ini: ${t.remainToday} m/s lagi`:"✅ Sasaran hari ini tercapai"}</div></div><span style="font-size:22px">›</span></div><div class="prog" style="margin-top:10px;background:var(--card2)"><i style="width:${t.pct}%"></i></div></button>`})():"";
   if(!k){el.innerHTML=kjc;return}const st=khStats();
@@ -937,12 +951,12 @@ async function khSync(){const k=KH();if(!k||!k.group||!KHATAM_API)return;if(!nav
   try{const j=await khApi({a:"update",code:k.group.code,group:k.group.name,id:khEnsureId(),name:k.name||S.settings.name||"Ahli",start:k.start,end:k.end,page:k.page});k.pending=false;save();khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){k.pending=true;save()}}
 async function khLoadGroup(){const k=KH();if(!k||!k.group||!KHATAM_API)return;try{const j=await khApi({a:"group",code:k.group.code,id:khEnsureId()});khRows=j.rows;if(cur==="khatam")renderKhatam()}catch(e){}}
 window.addEventListener("online",()=>{const k=KH();if(k&&k.pending)khSync()});
-function renderKhatam(){const k=KH();const box=$("#khatamBox");
+function renderKhatam(){refreshLL();const k=KH();const box=$("#khatamBox");
   if(!k){box.innerHTML=`<div class="hero" style="margin-top:8px"><div class="greet">Penjejak Khatam</div><div class="nm">Khatam al-Quran sepanjang perjalanan</div><div style="font-size:14px">Tetapkan sasaran — app mengira bacaan harian &amp; selepas setiap solat.</div></div><button class="btn pri blk" onclick="khSetup()">🎯 Mula sasaran khatam</button><button class="btn grn blk" style="margin-top:8px" onclick="qOpen()">📖 Baca al-Quran</button><div class="card mut" style="font-size:14px">Rujukan: Mushaf Uthmani standard 604 muka surat, 30 juzuk. Baca terus dalam app ini (boleh dimuat turun untuk bacaan tanpa internet) atau daripada mushaf anda.</div>`+(KJ()?kjSection():(KHATAM_API?kjEntry():""));if(KJ()&&kjRows==null)kjLoad();return}
   const st=khStats();
   let h=`<div class="hero" style="margin-top:8px"><div class="greet">${k.start===1&&k.end===QPAGES?"Khatam penuh":`Juzuk ${juzOf(k.start)}–${juzOf(k.end)}`} · sasaran ${esc(fmtDay(k.target))}</div><div class="nm" style="font-size:40px;margin:2px 0">${st.pct}%</div><div class="prog"><i style="width:${st.pct}%"></i></div><div style="font-size:14px;margin-top:8px">Muka surat terakhir: <b>${Math.max(k.page,k.start-1)||"—"}</b> · Juzuk ${st.juz} · ${st.done}/${st.total} m/s</div></div>`;
   h+=st.finished?`<div class="card" style="border-color:var(--gold);text-align:center"><div style="font-size:40px">🎉</div><b>Alhamdulillah, khatam!</b><div class="mut">Semoga menjadi syafaat dan pemberat amal.</div></div>`:
-   `<div class="card"><div class="row"><div class="grow"><div class="mut" style="font-size:13px">SASARAN HARI INI</div><div style="font-size:24px;font-weight:800">Hingga m/s ${st.goal}</div><div class="mut">${st.remainToday?`${st.remainToday} m/s lagi · ±${st.perSolat} m/s selepas setiap solat fardu`:"✅ Tercapai — teruskan jika mampu"}</div></div><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--gold)">${st.daysLeft}</div><div class="mut" style="font-size:12px">hari lagi</div></div></div></div>`;
+   `<div class="card"><div class="row"><div class="grow"><div class="mut" style="font-size:13px">SASARAN HARI INI <span style="font-size:11px">· hari baharu bermula Maghrib (±${fmtHM(st.mgNext)})</span></div><div style="font-size:24px;font-weight:800">Hingga m/s ${st.goal}</div><div class="mut">${st.remainToday?`${st.remainToday} m/s lagi · ±${st.perSolat} m/s selepas setiap solat fardu`:"✅ Tercapai — teruskan jika mampu"}</div></div><div style="text-align:center"><div style="font-size:28px;font-weight:800;color:var(--gold)">${st.daysLeft}</div><div class="mut" style="font-size:12px">hari lagi</div></div></div></div>`;
   if(!st.finished)h+=`<button class="btn grn blk" style="min-height:64px;font-size:19px;margin-bottom:8px" onclick="qOpen(${Math.min(k.end,Math.max(k.page+1,k.start))})">📖 Baca al-Quran — sambung m/s ${Math.min(k.end,Math.max(k.page+1,k.start))}</button>`;
   h+=`<button class="btn blk" style="min-height:52px" onclick="khUpdate()">✍️ Kemas kini manual (baca dari mushaf lain)</button>`;
   // group
@@ -973,7 +987,7 @@ function khSaveSetup(afterJoin){const mode=$("#khMode").value;let start=1,end=QP
   if(mode==="j"){const a=Math.max(1,Math.min(30,+$("#khJ1").value||1)),b=Math.max(a,Math.min(30,+$("#khJ2").value||a));start=juzStart(a);end=b>=30?QPAGES:juzStart(b+1)-1}
   const target=$("#khT").value;if(!target){toast("Pilih tarikh sasaran");return}
   const page=Math.max(0,Math.min(QPAGES,+$("#khP").value||0));const old=KH()||{};
-  S.khatam={...old,name:$("#khN").value.trim()||S.settings.name||"Ahli",start,end,target,page,dayStart:null,log:old.log||[],group:old.group||null};save();
+  S.khatam={...old,name:$("#khN").value.trim()||S.settings.name||"Ahli",start,end,target,page,page0:page,dayStart:null,log:old.log||[],group:old.group||null};save();
   const pj=window._khPendingJoin;window._khPendingJoin=null;
   history.back();setTimeout(()=>{if(pj){khJoin(pj.code,pj.name);return}if(cur!=="khatam")go("khatam");else renderKhatam();khSync()},150);toast("Sasaran disimpan ✓")}
 function khUpdate(){const k=KH();const st=khStats();const cp=Math.max(k.page,k.start-1);
@@ -1003,12 +1017,13 @@ function KJ(){return S.khatamJ}
 const jRange=j=>[juzStart(j),j>=30?QPAGES:juzStart(j+1)-1];
 const pad2=n=>String(n).padStart(2,"0");
 let kjRows=null;
-function kjStats(){const k=KJ();if(!k)return null;const t=todayISO();const js=Object.keys(k.claims).map(Number).sort((a,b)=>a-b);
+function kjStats(){const k=KJ();if(!k)return null;const ID=islamicDay(),t=ID.key;const js=Object.keys(k.claims).map(Number).sort((a,b)=>a-b);
   let total=0,done=0;js.forEach(j=>{const[s,e]=jRange(j);total+=e-s+1;done+=Math.max(0,Math.min(e,k.claims[j])-(s-1))});
-  if(!k.dayStart||k.dayStart.date!==t){k.dayStart={date:t,done};save()}
+  {const rep={};js.forEach(j=>rep[j]=jRange(j)[0]-1);(k.log||[]).filter(l=>l.ts<ID.start).forEach(l=>{const j=js.find(x=>{const[s,e]=jRange(x);return l.page>=s&&l.page<=e});if(j)rep[j]=Math.max(rep[j],l.page)});
+   let d0=0;js.forEach(j=>{const[s,e]=jRange(j);d0+=Math.max(0,Math.min(e,rep[j])-(s-1))});k.dayStart={date:t,done:d0}}
   const daysLeft=Math.max(1,dayDiff(t,k.target)+1),daily=Math.ceil(Math.max(0,total-k.dayStart.done)/daysLeft);
   const next=js.find(j=>k.claims[j]<jRange(j)[1]);
-  return {js,total,done,pct:total?Math.round(done/total*100):0,daysLeft,daily,remainToday:Math.max(0,k.dayStart.done+daily-done),finished:total>0&&done>=total,next,nextPage:next?Math.max(k.claims[next]+1,jRange(next)[0]):null}}
+  return {mgNext:ID.next,js,total,done,pct:total?Math.round(done/total*100):0,daysLeft,daily,remainToday:Math.max(0,k.dayStart.done+daily-done),finished:total>0&&done>=total,next,nextPage:next?Math.max(k.claims[next]+1,jRange(next)[0]):null}}
 function kjGroupStats(){const by={};(kjRows||[]).forEach(r=>{const j=juzOf(r.start);const[s,e]=jRange(j);if(r.start!==s)return;const d=Math.max(0,Math.min(e,r.page)-(s-1));if(!by[j]||d>by[j].d)by[j]={j,name:r.name,d,len:e-s+1,updated:r.updated}});
   const k=KJ();if(k)Object.keys(k.claims).forEach(j=>{j=+j;const[s,e]=jRange(j);const d=Math.max(0,Math.min(e,k.claims[j])-(s-1));by[j]={j,name:k.name,d,len:e-s+1,mine:true}});
   const cells=[];let pages=0,jd=0;for(let j=1;j<=30;j++){const c=by[j];if(c){pages+=c.d;if(c.d>=c.len)jd++}cells.push(c||{j})}
@@ -1027,7 +1042,7 @@ function kjSection(){const k=KJ();
   <div style="margin-top:12px"><div class="row" style="font-size:15px"><b class="grow">${g.jd===30?"🎉 Khatam berkumpulan!":`${g.jd}/30 juzuk selesai`}</b><span>${Math.round(g.pages/QPAGES*100)}%</span></div><div class="prog" style="background:var(--card2);height:10px;margin:6px 0"><i style="width:${g.pages/QPAGES*100}%"></i></div><div class="mut" style="font-size:12px">${g.pages}/604 m/s · ${g.claimed}/30 juzuk sudah diambil${k.pending?" · ⏳ menunggu internet":""}</div></div>
   <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px">${g.cells.map(c=>{const dn=c.len&&c.d>=c.len,bg=dn?"#16a34a":c.len?(c.d>0?"rgba(212,175,55,.35)":"rgba(212,175,55,.15)"):"var(--card2)";return `<button onclick="kjCell(${c.j})" style="border:${c.mine?"2px solid var(--gold)":"1px solid var(--line)"};background:${bg};border-radius:10px;padding:6px 2px;min-height:58px;color:var(--tx);font:inherit;cursor:pointer"><div style="font-weight:800;font-size:16px">${c.j}</div><div style="font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.len?esc(c.mine?"Saya":c.name):"—"}</div>${c.len?`<div style="font-size:10px">${dn?"✓":Math.round(c.d/c.len*100)+"%"}</div>`:""}</button>`}).join("")}</div>
   <div class="mut" style="font-size:12px;margin-top:8px">⬜ belum diambil · 🟨 sedang dibaca · 🟩 selesai · bingkai emas = juzuk saya. Tekan kotak kosong untuk mengambil juzuk.</div></div>`;
-  if(st.js.length)h+=`<div class="card"><div class="mut" style="font-size:13px">JUZUK SAYA: ${st.js.join(", ")}</div><div style="font-size:20px;font-weight:800;margin-top:4px">${st.finished?"🎉 Bahagian saya selesai!":`${st.done}/${st.total} m/s · ${st.pct}%`}</div>${st.finished?"":`<div class="mut">${st.remainToday?`Hari ini: ${st.remainToday} m/s lagi (±${Math.ceil(st.daily/5)} m/s selepas setiap solat)`:"✅ Sasaran hari ini tercapai"} · ${st.daysLeft} hari lagi</div>`}
+  if(st.js.length)h+=`<div class="card"><div class="mut" style="font-size:13px">JUZUK SAYA: ${st.js.join(", ")} <span style="font-size:11px">· hari baharu bermula Maghrib (±${fmtHM(st.mgNext)})</span></div><div style="font-size:20px;font-weight:800;margin-top:4px">${st.finished?"🎉 Bahagian saya selesai!":`${st.done}/${st.total} m/s · ${st.pct}%`}</div>${st.finished?"":`<div class="mut">${st.remainToday?`Hari ini: ${st.remainToday} m/s lagi (±${Math.ceil(st.daily/5)} m/s selepas setiap solat)`:"✅ Sasaran hari ini tercapai"} · ${st.daysLeft} hari lagi</div>`}
     ${st.next?`<button class="btn grn blk" style="margin-top:10px;min-height:56px;font-size:17px" onclick="qOpen(${st.nextPage})">📖 Baca Juzuk ${st.next} — m/s ${st.nextPage}</button>`:""}</div>`;
   else h+=`<div class="card mut">Anda belum mengambil sebarang juzuk. Tekan kotak juzuk yang kosong di atas.</div>`;
   h+=`<div class="btns"><button class="btn wa" onclick="kjInvite()">🔗 Jemput ahli</button><button class="btn sm" onclick="kjSetup(true)">⚙️</button><button class="btn sm" onclick="kjLeave()">🚪 Keluar</button></div>`;
@@ -1391,7 +1406,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v2.4 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v2.5 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
