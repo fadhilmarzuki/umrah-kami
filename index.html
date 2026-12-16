@@ -44,6 +44,15 @@ a{color:var(--gold)}
 #tour li b{color:var(--gold2,#f0d27a)}
 #tour .tft{padding:14px 20px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
 #tour .tdots{flex:1;display:flex;gap:7px}#tour .tdots i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.25);transition:all .3s}#tour .tdots i.on{width:22px;background:var(--gold)}
+
+#mpick{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column}
+#mpick .mph{padding:calc(10px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center}
+#mpick .mph input{flex:1;min-width:0}
+#mpMap{flex:1;position:relative;background:#cfd8d3}
+#mpPin{position:absolute;left:50%;top:50%;z-index:500;font-size:40px;line-height:1;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#mpRes{position:absolute;left:10px;right:10px;top:8px;z-index:600;background:var(--bg);border-radius:14px;max-height:45%;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none}
+#mpRes button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:var(--fg,#fff);padding:11px 14px;font:inherit;font-size:14px}
+#mpick .mpf{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 #splash.hide{opacity:0;visibility:hidden}
 #splash svg{width:150px;height:150px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(212,175,55,.35))}
 #splash h1{font-size:34px;margin:18px 0 4px;letter-spacing:.5px;font-weight:800}
@@ -348,7 +357,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v2.9 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v3.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -571,7 +580,7 @@ const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan",
 const NAVOF={quran:"lagi",khatam:"lagi",tempat:"lagi",dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
-window.addEventListener("popstate",e=>{if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
+window.addEventListener("popstate",e=>{if(mpSkip){mpSkip=false;return}if($("#mpick")){closeMapPick(true);return}if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
 function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tempat:renderTempat,khatam:renderKhatam,quran:renderQuran,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
@@ -661,7 +670,7 @@ async function renderPlaces(){
   for(const t of ["hotel","pintu","temu","lain"]){
     const list=S.places.filter(p=>p.type===t).sort((a,b)=>b.ts-a.ts);
     h+=`<h2 class="sec">${PTYPE[t].ic} ${PTYPE[t].n}</h2>`;
-    h+=list.map(p=>`<div class="card"><div class="place"><div class="th" ${thumb(p.id)}>${thumb(p.id)?"":PTYPE[t].ic}</div><div class="pi"><b>${esc(p.name||PTYPE[t].n)}</b><span>${p.lat?`📡 ±${Math.round(p.acc)} m`:"⚠️ Tiada GPS"} · ${fmtDT(p.ts)}</span>${p.note?`<div class="mut" style="font-size:13px">${esc(p.note)}</div>`:""}</div></div><div class="acts"><button class="btn pri sm grow" onclick="navTo('${p.id}')">🧭 Bawa saya</button><button class="btn sm" onclick="sharePlace('${p.id}')">📤</button><button class="btn sm" onclick="editPlace('${p.id}')">✏️</button></div></div>`).join("")||`<div class="card empty" style="margin:6px 0">Belum disimpan</div>`;
+    h+=list.map(p=>`<div class="card"><div class="place"><div class="th" ${thumb(p.id)}>${thumb(p.id)?"":PTYPE[t].ic}</div><div class="pi"><b>${esc(p.name||PTYPE[t].n)}</b><span>${p.lat?(p.src==="peta"&&!p.acc?`🗺️ dari peta`:`📡 ±${Math.round(p.acc)} m`):"⚠️ Tiada GPS"} · ${fmtDT(p.ts)}</span>${p.note?`<div class="mut" style="font-size:13px">${esc(p.note)}</div>`:""}</div></div><div class="acts"><button class="btn pri sm grow" onclick="navTo('${p.id}')">🧭 Bawa saya</button><button class="btn sm" onclick="sharePlace('${p.id}')">📤</button><button class="btn sm" onclick="editPlace('${p.id}')">✏️</button></div></div>`).join("")||`<div class="card empty" style="margin:6px 0">Belum disimpan</div>`;
     h+=`<button class="btn sm" style="margin:4px 0 6px" onclick="newPlace('${t}',${t!=="hotel"})">➕ Tambah ${PTYPE[t].n.toLowerCase()}</button>`;
   }
   $("#placeList").innerHTML=h;
@@ -677,8 +686,9 @@ function placeForm(){
   <label class="f">Nama ${isH?"hotel":"/ label"}</label><input class="i" id="pfName" value="${esc(d.name)}" placeholder="${isH?"cth: Hilton Suites Makkah":d.type==="pintu"?"cth: Pintu 79 King Fahd":"cth: Bawah Menara Jam, tiang 3"}">
   ${isH?`<label class="f">Nama hotel dalam bahasa Arab (dari kad hotel)</label><input class="i" id="pfAr" dir="rtl" value="${esc(d.nameAr)}" placeholder="فندق …"><label class="f">Alamat hotel</label><textarea class="i" id="pfAddr" placeholder="Alamat penuh (Arab/Inggeris)">${esc(d.addr)}</textarea><label class="f">Nombor bilik</label><input class="i" id="pfRoom" value="${esc(d.room)}">`:""}
   <label class="f">Nota / mercu tanda</label><textarea class="i" id="pfNote" placeholder="cth: sebelah kedai kurma, eskalator kanan">${esc(d.note)}</textarea>
-  <label class="f">Lokasi GPS</label><div class="gps" id="pfGps">${d.lat?`✅ ${d.lat.toFixed(5)}, ${d.lng.toFixed(5)} (±${Math.round(d.acc)} m)`:"Belum diambil"}</div>
+  <label class="f">Lokasi GPS</label><div class="gps" id="pfGps">${d.lat?`✅ ${d.lat.toFixed(5)}, ${d.lng.toFixed(5)} ${d.src==="peta"&&!d.acc?"(dipilih dari peta)":`(±${Math.round(d.acc)} m)`}`:"Belum diambil"}</div>
   <button class="btn grn blk" style="margin-top:8px" onclick="grabGps()">📡 Ambil lokasi saya sekarang</button>
+  <button class="btn blk" style="margin-top:8px" onclick="openMapPick()">🗺️ Pilih pada peta / tampal dari Google Maps</button>
   <label class="f">Gambar</label><div class="btns"><button class="btn sm" onclick="addDraftPhoto(true)">📷 Kamera</button><button class="btn sm" onclick="addDraftPhoto(false)">🖼️ Galeri</button></div>
   <div class="photos" id="pfPhotos"></div>
   <div class="btns" style="margin-top:18px"><button class="btn pri" onclick="savePlace()">💾 Simpan</button>${d._new?"":`<button class="btn red" onclick="deletePlace()">🗑️ Padam</button>`}</div>`,false,placeCleanup);
@@ -688,11 +698,51 @@ function syncDraft(){const g=id=>{const e=$(id);return e?e.value:undefined};cons
 function drawDraftPhotos(){const el=$("#pfPhotos");if(!el)return;el.innerHTML=draft._photos.filter(p=>!p.del).map(p=>`<div class="ph" style="background-image:url('${p.data}')"><button onclick="draft._photos.find(x=>x.id==='${p.id}').del=true;drawDraftPhotos()">✕</button></div>`).join("")}
 async function addDraftPhoto(cam){syncDraft();const data=await pickPhoto(cam);if(data){draft._photos.push({id:uid(),data});drawDraftPhotos()}}
 let gpsAbort=false;function placeCleanup(){gpsAbort=true}
-async function grabGps(){gpsAbort=false;const el=()=>$("#pfGps");if(el())el().innerHTML="⏳ Mencari isyarat GPS… (tunggu hingga ±15 m jika boleh)";try{const p=await getFix(p=>{if(el())el().innerHTML=`⏳ ±${Math.round(p.coords.accuracy)} m… memperbaiki ketepatan`});if(gpsAbort||!draft)return;draft.lat=p.coords.latitude;draft.lng=p.coords.longitude;draft.acc=p.coords.accuracy;if(el())el().innerHTML=`✅ ${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)} (±${Math.round(draft.acc)} m)`;vib(40)}catch(e){if(el())el().innerHTML="⚠️ "+geoErr(e)}}
+async function grabGps(){gpsAbort=false;const el=()=>$("#pfGps");if(el())el().innerHTML="⏳ Mencari isyarat GPS… (tunggu hingga ±15 m jika boleh)";try{const p=await getFix(p=>{if(el())el().innerHTML=`⏳ ±${Math.round(p.coords.accuracy)} m… memperbaiki ketepatan`});if(gpsAbort||!draft)return;draft.lat=p.coords.latitude;draft.lng=p.coords.longitude;draft.acc=p.coords.accuracy;draft.src="gps";if(el())el().innerHTML=`✅ ${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)} (±${Math.round(draft.acc)} m)`;vib(40)}catch(e){if(el())el().innerHTML="⚠️ "+geoErr(e)}}
 async function savePlace(){syncDraft();const d=draft;if(!d.name)d.name=PTYPE[d.type].n;for(const p of d._photos){if(p.del&&p.old)await delPhoto(p.id);else if(!p.del&&!p.old)await putPhoto({id:p.id,placeId:d.id,cat:TYPE2CAT[d.type],data:p.data,note:d.name,ts:Date.now()})}const{_new,_photos,...clean}=d;if(_new)clean.ts=Date.now();const i=S.places.findIndex(x=>x.id===d.id);if(i>=0)S.places[i]=clean;else S.places.push(clean);save();draft=null;history.back();toast("Lokasi disimpan ✓");vib(40);if(cur==="lokasi")renderPlaces();else render(cur)}
 async function deletePlace(){if(!confirm("Padam lokasi ini berserta gambarnya?"))return;const id=draft.id;S.places=S.places.filter(x=>x.id!==id);save();for(const p of (await getPhotos()).filter(x=>x.placeId===id))await delPhoto(p.id);draft=null;history.back();renderPlaces();toast("Dipadam")}
 function sharePlace(id){const p=S.places.find(x=>x.id===id);if(!p)return;let tx=`${PTYPE[p.type].ic} ${p.name}`;if(p.nameAr)tx+=`\n${p.nameAr}`;if(p.addr)tx+=`\n${p.addr}`;if(p.note)tx+=`\nNota: ${p.note}`;if(p.lat)tx+=`\n${mapLink(p.lat,p.lng)}`;shareText(tx)}
 function shareText(tx,toPartner){if(toPartner&&S.settings.partnerPhone){window.open(`https://wa.me/${waNum(S.settings.partnerPhone)}?text=${encodeURIComponent(tx)}`,"_blank");return}if(navigator.share)navigator.share({text:tx}).catch(()=>{});else window.open(`https://wa.me/?text=${encodeURIComponent(tx)}`,"_blank")}
+
+
+/* ===================== PILIH PADA PETA ===================== */
+let mpMap=null,mpSkip=false;
+function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="lib/leaflet/leaflet.css";document.head.appendChild(c);const s=document.createElement("script");s.src="lib/leaflet/leaflet.js";s.onload=res;s.onerror=()=>rej(new Error("Peta gagal dimuatkan"));document.head.appendChild(s)})}
+function parseLL(t){t=(t||"").trim();if(!t)return null;let m;const ok=(a,b)=>{a=+a;b=+b;return isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&!(a===0&&b===0)?[a,b]:null};
+ try{t=decodeURIComponent(t)}catch(e){}
+ if((m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)))return ok(m[1],m[2]);
+ if((m=t.match(/[?&](?:q|query|ll|center|destination|daddr)=(?:loc:)?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/)))return ok(m[1],m[2]);
+ if((m=t.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/)))return ok(m[1],m[2]);
+ if((m=t.match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/)))return ok(m[1],m[2]);
+ return null}
+async function openMapPick(){syncDraft();const d=draft;
+ let c=d&&d.lat?[d.lat,d.lng]:(S.lastLL?[S.lastLL.lat,S.lastLL.lng]:[21.4225,39.8262]);
+ const o=document.createElement("div");o.id="mpick";
+ o.innerHTML=`<div class="mph"><button class="btn sm" onclick="closeMapPick()">✕</button><input class="i" id="mpQ" placeholder="Cari tempat / tampal koordinat" enterkeyhint="search" onkeydown="if(event.key==='Enter'){this.blur();mpSearch()}"><button class="btn sm pri" onclick="mpSearch()">🔍</button></div>
+ <div id="mpMap"><div id="mpPin">📍</div><div id="mpRes"></div></div>
+ <div class="mpf"><div class="mut" id="mpLL" style="font-size:13px;margin-bottom:8px;text-align:center"></div><div class="btns"><button class="btn sm" onclick="mpMe()">📡 Lokasi saya</button><button class="btn pri" onclick="mpUse()">✅ Guna lokasi ini</button></div>
+ <details style="margin-top:8px"><summary class="mut" style="font-size:13px">Cara ambil koordinat dari Google Maps</summary><ol class="mut" style="font-size:13px;padding-left:18px;margin:6px 0">
+ <li>Dalam Google Maps, <b>tekan lama</b> pada tempat yang dikehendaki sehingga pin merah muncul.</li><li>Koordinat (cth: 21.4189, 39.8253) dipaparkan di kotak carian di atas. <b>Tekan koordinat itu untuk menyalinnya</b>.</li><li>Kembali ke sini, tampal dalam kotak carian dan tekan 🔍.</li></ol>
+ Pautan pendek <i>maps.app.goo.gl</i> tidak mengandungi koordinat, jadi guna cara di atas atau cari nama tempat.</details></div>`;
+ document.body.appendChild(o);history.pushState({mp:1},"",location.hash);
+ try{await loadLeaflet()}catch(e){$("#mpLL").innerHTML="⚠️ Peta perlukan internet. Anda masih boleh tampal koordinat dan tekan 🔍.";return}
+ mpMap=L.map("mpMap",{zoomControl:false,attributionControl:true}).setView(c,d&&d.lat?18:16);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mpMap);
+ L.control.zoom({position:"bottomright"}).addTo(mpMap);
+ const upd=()=>{const p=mpMap.getCenter();$("#mpLL").textContent=`📍 ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · seret peta untuk ubah`};mpMap.on("move",upd);upd();
+ mpMap.on("movestart",()=>{const r=$("#mpRes");if(r)r.style.display="none"})}
+function closeMapPick(fromPop){const o=$("#mpick");if(!o)return;if(mpMap){mpMap.remove();mpMap=null}o.remove();if(!fromPop){mpSkip=true;history.back()}}
+async function mpSearch(){const q=$("#mpQ").value.trim();if(!q)return;const ll=parseLL(q);const r=$("#mpRes");
+ if(ll){if(mpMap)mpMap.setView(ll,18);else{draft.lat=ll[0];draft.lng=ll[1];draft.acc=0;closeMapPick();placeForm()}return}
+ if(/goo\.gl|maps\.app/i.test(q)){toast("Pautan pendek tiada koordinat — lihat 'Cara ambil koordinat'");return}
+ if(!mpMap)return;r.style.display="block";r.innerHTML='<div class="mut" style="padding:12px">⏳ Mencari…</div>';
+ try{const c=mpMap.getCenter();const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=ms,en,ar&countrycodes=sa&viewbox=${c.lng-1},${c.lat+1},${c.lng+1},${c.lat-1}&q=${encodeURIComponent(q)}`);const js=await res.json();
+  if(!js.length){r.innerHTML='<div class="mut" style="padding:12px">Tiada hasil. Cuba nama lain (cth: nama hotel dalam Inggeris), atau tampal koordinat dari Google Maps.</div>';return}
+  window._mpR=js;r.innerHTML=js.map((x,i)=>`<button onclick="mpGo(${i})"><b>${esc(x.name||x.display_name.split(",")[0])}</b><br><span class="mut" style="font-size:12px">${esc(x.display_name)}</span></button>`).join("")}
+ catch(e){r.innerHTML='<div class="mut" style="padding:12px">⚠️ Carian perlukan internet.</div>'}}
+function mpGo(i){const x=window._mpR[i];$("#mpRes").style.display="none";mpMap.setView([+x.lat,+x.lon],18);if(draft&&!draft.name)draft.name=(x.name||"").slice(0,60)}
+async function mpMe(){toast("Mencari GPS…");try{const p=await getFix(null,12000);if(mpMap)mpMap.setView([p.coords.latitude,p.coords.longitude],18)}catch(e){toast("GPS tidak dapat diambil")}}
+function mpUse(){if(!mpMap)return;const p=mpMap.getCenter();draft.lat=+p.lat.toFixed(6);draft.lng=+p.lng.toFixed(6);draft.acc=0;draft.src="peta";closeMapPick();placeForm();toast("Lokasi dipilih dari peta")}
 
 /* ===================== NAVIGATOR ===================== */
 function navTo(id){
@@ -1469,7 +1519,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v2.9 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v3.0 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";

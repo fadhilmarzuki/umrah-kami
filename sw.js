@@ -1,4 +1,4 @@
-const CACHE = 'umrahkami-v21';
+const CACHE = 'umrahkami-v22';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   // Firebase / API calls: never cache
   if (/firestore|googleapis\.com\/(identitytoolkit|v1)|firebase/i.test(url.href) && !/fonts\.googleapis/.test(url.href)) return;
   // API dinamik (kumpulan khatam, al-Quran): jangan cache dalam service worker
-  if (/script\.google\.com|script\.googleusercontent\.com|api\.alquran\.cloud/.test(url.hostname)) return;
+  if (/script\.google\.com|script\.googleusercontent\.com|api\.alquran\.cloud|nominatim\.openstreetmap\.org|tile\.openstreetmap\.org/.test(url.hostname)) return;
 
   if (req.mode === 'navigate') {
     // network first (short timeout), fallback to cache — so updates arrive but app still opens offline
