@@ -30,6 +30,20 @@ a{color:var(--gold)}
 
 /* Splash */
 #splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 38%,#1d6b50 0%,#0f3d2e 45%,#08261c 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;transition:opacity .6s ease, visibility .6s}
+
+#tour{position:fixed;inset:0;z-index:900;background:radial-gradient(circle at 50% 30%,#1d6b50 0%,#0f3d2e 50%,#08261c 100%);display:flex;flex-direction:column;color:#fff}
+#tour .tsk{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.1);border:0;color:#fff;padding:8px 14px;border-radius:999px;font:inherit;font-size:14px}
+#tour .tvp{flex:1;overflow:hidden;position:relative}
+#tour .ttr{display:flex;height:100%;transition:transform .35s ease}
+#tour .tsl{min-width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;text-align:center;overflow-y:auto}
+#tour .tem{font-size:84px;line-height:1;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+#tour h2{font-size:26px;margin:18px 0 6px;font-weight:800}#tour h2 b{color:var(--gold)}
+#tour .tsl p{color:#d8e6df;font-size:15px;line-height:1.5;max-width:420px}
+#tour ul{list-style:none;padding:0;margin:16px 0 0;text-align:left;max-width:420px;width:100%}
+#tour li{background:rgba(255,255,255,.07);border-radius:14px;padding:11px 14px;margin:8px 0;font-size:14px;line-height:1.45;color:#e8f1ec}
+#tour li b{color:var(--gold2,#f0d27a)}
+#tour .tft{padding:14px 20px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+#tour .tdots{flex:1;display:flex;gap:7px}#tour .tdots i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.25);transition:all .3s}#tour .tdots i.on{width:22px;background:var(--gold)}
 #splash.hide{opacity:0;visibility:hidden}
 #splash svg{width:150px;height:150px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(212,175,55,.35))}
 #splash h1{font-size:34px;margin:18px 0 4px;letter-spacing:.5px;font-weight:800}
@@ -330,10 +344,11 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openOfflineMaps()"><span class="ic">🗺️</span>Peta Offline</button>
     <button class="tile" onclick="go('kecemasan')"><span class="ic">☎️</span>Kecemasan</button>
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
+    <button class="tile" onclick="openTour()"><span class="ic">🧭</span>Tur App</button>
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v2.8 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v2.9 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -1450,10 +1465,11 @@ function renderSettings(){
   <div class="doa"><div class="ar">لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ</div></div>
   <label class="f">Tema</label><div class="seg" style="margin:0"><button class="${s.theme==="dark"?"on":""}" onclick="S.settings.theme='dark';save();applyTheme();renderSettings()">🌙 Gelap</button><button class="${s.theme==="light"?"on":""}" onclick="S.settings.theme='light';save();applyTheme();renderSettings()">☀️ Cerah</button></div></div>
   <div class="card"><h3>Kongsi &amp; Pasang</h3><div class="mut">Kongsikan app ini dengan keluarga &amp; rakan yang akan ke Tanah Suci.</div>
+  <button class="btn blk" style="margin-top:10px" onclick="openTour()">🧭 Tur pengenalan app</button>
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v2.8 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v2.9 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
@@ -1471,6 +1487,27 @@ function openInstall(first){
   <button class="btn blk" style="margin-top:8px" onclick="S.installAsked=Date.now();save();history.back()">${first?"Nanti dulu":"Tutup"}</button>`);
 }
 async function doInstall(){if(!deferredInstall)return;deferredInstall.prompt();const r=await deferredInstall.userChoice.catch(()=>({}));deferredInstall=null;S.installAsked=Date.now();save();history.back();if(r.outcome!=="accepted")toast("Boleh pasang kemudian di Tetapan",3000)}
+
+const TOUR=[
+ {e:"🕋",t:"Assalamualaikum, selamat datang ke <b>Umrah Kami</b>",p:"Teman ibadah umrah dalam telefon anda — percuma, tanpa daftar, dan kebanyakannya boleh digunakan <b>tanpa internet</b>. Mari lihat ciri utamanya dalam 1 minit.",l:["🔒 Lokasi, gambar &amp; dokumen kekal dalam telefon anda. Hanya nama &amp; kemajuan bacaan dikongsi jika anda menyertai Khatam berkumpulan."]},
+ {e:"📖",t:"<b>Panduan</b> & Bacaan",p:"Tab <b>Panduan</b> di bawah: langkah umrah dari persediaan ihram hingga tahallul.",l:["Tekan setiap langkah untuk melihat cara & bacaan — teks Arab, rumi dan maksud.","Tandakan ✔️ langkah yang selesai; kemajuan dipaparkan di Utama.","Ada juga doa sebelum berangkat, larangan ihram, tawaf wada' & ziarah Madinah."]},
+ {e:"🔢",t:"<b>Kira</b> tawaf & sa'ie",p:"Tab <b>Kira</b>: tidak perlu risau terlupa pusingan.",l:["Pilih <b>Tawaf</b> atau <b>Sa'ie</b> di atas.","Baca bacaan pusingan semasa, kemudian tekan butang besar di bawahnya apabila satu pusingan selesai.","Tersilap tekan? Guna butang <b>↶ Batal 1</b>."]},
+ {e:"📍",t:"<b>Lokasi</b> hotel & pintu masjid",p:"Tab <b>Lokasi</b>: simpan tempat penting bersama gambar.",l:["Tekan <b>Simpan lokasi saya sekarang</b> di hotel, pintu masjid atau tempat berkumpul.","<b>🧭 Bawa saya</b> — kompas & jarak untuk pulang ke tempat itu.","<b>Muat turun peta luar talian</b> semasa ada WiFi hotel."]},
+ {e:"🆘",t:"<b>SOS</b> & Kad Saya Sesat",p:"Butang merah <b>SOS</b> di penjuru atas setiap skrin.",l:["Hantar lokasi anda kepada <b>waris utama</b> melalui WhatsApp atau SMS.","<b>Kad Saya Sesat</b> (menu Lagi) — tunjukkan kepada petugas; ada teks Arab & Inggeris, nama hotel dan nombor waris.","Isi nama & waris di <b>Tetapan</b>, dan simpan hotel di <b>Lokasi</b>, supaya kad ini lengkap."]},
+ {e:"✨",t:"Banyak lagi di menu <b>Lagi</b>",p:"",l:["🗓️ <b>Itinerari</b> — jadual harian; boleh diterima melalui pautan dari pasangan/agensi.","🛂 <b>Dokumen</b> — salinan pasport, visa & tiket, boleh dibuka tanpa internet.","🕌 <b>Tempat Istimewa</b> — sejarah, kelebihan & amalan ziarah.","📖 <b>Khatam al-Quran</b> — sasaran harian, sendiri atau berkumpulan.","📲 <b>Apps Penting</b> — Nusuk, Maps, Careem dll. dalam satu tempat."]},
+ {e:"✅",t:"Persediaan <b>3 langkah</b>",p:"Lakukan sebelum berangkat:",l:["1️⃣ Isi <b>nama & waris utama</b> di Tetapan; simpan hotel di tab Lokasi apabila tiba.","2️⃣ <b>Pasang app</b> ke skrin utama (Chrome ⋮ → Pasang app).","3️⃣ Buka app sekali ketika ada internet supaya semua kandungan tersimpan untuk kegunaan offline."],last:1}];
+let tourI=0;
+function openTour(){if($("#tour"))return;const d=document.createElement("div");d.id="tour";
+ d.innerHTML=`<button class="tsk" onclick="closeTour()">Langkau</button><div class="tvp"><div class="ttr">${TOUR.map(s=>`<div class="tsl"><div class="tem">${s.e}</div><h2>${s.t}</h2>${s.p?`<p>${s.p}</p>`:""}<ul>${s.l.map(x=>`<li>${x}</li>`).join("")}</ul>${s.last?`<button class="btn blk" style="margin-top:16px;max-width:420px" onclick="closeTour();go('tetapan')">⚙️ Buka Tetapan sekarang</button>`:""}</div>`).join("")}</div></div>
+ <div class="tft"><div class="tdots">${TOUR.map(()=>"<i></i>").join("")}</div><button class="btn sm" id="tPrev" onclick="tourGo(tourI-1)">‹</button><button class="btn pri" id="tNext" onclick="tourI>=TOUR.length-1?closeTour():tourGo(tourI+1)"></button></div>`;
+ document.body.appendChild(d);let x0=null;const vp=d.querySelector(".tvp");
+ vp.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+ vp.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)tourGo(tourI+(dx<0?1:-1))});
+ tourGo(0)}
+function tourGo(i){tourI=Math.max(0,Math.min(TOUR.length-1,i));const d=$("#tour");if(!d)return;d.querySelector(".ttr").style.transform=`translateX(-${tourI*100}%)`;
+ d.querySelectorAll(".tdots i").forEach((e,j)=>e.classList.toggle("on",j===tourI));$("#tPrev").style.visibility=tourI?"visible":"hidden";$("#tNext").textContent=tourI>=TOUR.length-1?"Mula 🤲":"Seterusnya ›"}
+function closeTour(){const d=$("#tour");if(d)d.remove();if(!S.tourDone){S.tourDone=Date.now();save();setTimeout(maybeAskInstall,500)}}
+function maybeTour(){const fresh=!S.tourDone&&!S.installAsked&&!(S.places||[]).length&&!S.settings.name;if(fresh)openTour();else maybeAskInstall()}
 function maybeAskInstall(){if(isStandalone()||S.installAsked||$("#modal").classList.contains("on"))return;openInstall(true)}
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
@@ -1483,7 +1520,7 @@ const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("it
 const start=(itinLink||khLink)?"home":(rawHash||"home");
 history.replaceState({p:"home"},"","#home");
 go(TITLES[start]&&start!=="home"?start:"home");
-setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else if(khLink)checkKhatamLink(khLink);else setTimeout(maybeAskInstall,600)},3000);
+setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else if(khLink)checkKhatamLink(khLink);else setTimeout(maybeTour,600)},3000);
 if(S.khatam&&S.khatam.pending)setTimeout(khSync,4000);if(S.khatamJ&&S.khatamJ.pending)setTimeout(kjSync,5000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
