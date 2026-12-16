@@ -357,7 +357,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v3.2 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v3.3 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -546,6 +546,11 @@ let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"
 /* Huruf besar pada awal setiap perkataan untuk nama khas (bin/binti/bt/al- kekal kecil) */
 const TC_LOW=new Set(["bin","binti","bt","bte","b.","al","el","van","de"]);
 function tc(v){return String(v??"").replace(/\s+/g," ").trim().split(" ").map((w,i)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&TC_LOW.has(lw))return lw;if(/^al-/i.test(w)&&i>0)return "al-"+tc(w.slice(3));return w.charAt(0).toLocaleUpperCase("ms")+w.slice(1)}).join(" ")}
+/* Huruf besar automatik semasa menaip untuk medan nama khas */
+const TC_SEL="#pfName,#wN,#kjN,#kjG,[data-tc]";
+document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches(TC_SEL)){t.setAttribute("autocapitalize","words");t.setAttribute("autocorrect","off")}});
+document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches(TC_SEL)||e.isComposing)return;if(e.inputType&&e.inputType.startsWith("delete"))return;const v=t.value,n=v.replace(/(^|[\s(\/])(\p{Ll})/gu,(m,a,b)=>a+b.toLocaleUpperCase("ms"));if(n!==v){const a=t.selectionStart,b=t.selectionEnd;t.value=n;try{t.setSelectionRange(a,b)}catch(_){}}});
+document.addEventListener("focusout",e=>{const t=e.target;if(t.matches&&t.matches(TC_SEL)&&!t.disabled){const n=tc(t.value);if(n!==t.value){t.value=n;t.dispatchEvent(new Event("change",{bubbles:true}))}}},true);
 (function tcMigrate(){try{const st=S.settings;["name","partnerName","mutawwifName","agency"].forEach(k=>{if(st[k])st[k]=tc(st[k])});(S.places||[]).forEach(p=>{if(p.name)p.name=tc(p.name)});(S.waris||[]).forEach(w=>{if(w.n)w.n=tc(w.n)});(S.contacts||[]).forEach(c=>{if(c.n)c.n=tc(c.n)});if(S.khatamJ){if(S.khatamJ.name)S.khatamJ.name=tc(S.khatamJ.name);if(S.khatamJ.group&&S.khatamJ.group.name)S.khatamJ.group.name=tc(S.khatamJ.group.name)}}catch(e){}})();
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
 
@@ -1506,7 +1511,7 @@ function delContact(i){if(!confirm("Padam nombor ini?"))return;S.contacts.splice
 /* ===================== SETTINGS ===================== */
 function renderSettings(){
   const s=S.settings;
-  const f=(k,l,ph,type="text")=>`<label class="f">${l}</label><input class="i" type="${type}" value="${esc(s[k])}" placeholder="${ph}" onchange="S.settings['${k}']=${["name","partnerName","mutawwifName","agency"].includes(k)?"tc(this.value)":"this.value.trim()"};${["name","partnerName","mutawwifName","agency"].includes(k)?"this.value=S.settings['"+k+"'];":""}save()">`;
+  const f=(k,l,ph,type="text")=>`<label class="f">${l}</label><input class="i" type="${type}" ${["name","partnerName","mutawwifName","agency"].includes(k)?"data-tc":""} value="${esc(s[k])}" placeholder="${ph}" onchange="S.settings['${k}']=${["name","partnerName","mutawwifName","agency"].includes(k)?"tc(this.value)":"this.value.trim()"};${["name","partnerName","mutawwifName","agency"].includes(k)?"this.value=S.settings['"+k+"'];":""}save()">`;
   $("#setBox").innerHTML=`
   <div class="card"><h3>Maklumat saya</h3>${f("name","Nama penuh","cth: Muhamad Fadhil")}
   <label class="f">Jantina (untuk teks Kad Saya Sesat)</label><select class="i" onchange="S.settings.gender=this.value;save()"><option value="L" ${s.gender==="L"?"selected":""}>Lelaki</option><option value="P" ${s.gender==="P"?"selected":""}>Perempuan</option></select></div>
@@ -1524,7 +1529,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v3.2 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v3.3 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
