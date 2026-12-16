@@ -357,7 +357,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v3.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v3.1 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -716,7 +716,8 @@ function parseLL(t){t=(t||"").trim();if(!t)return null;let m;const ok=(a,b)=>{a=
  if((m=t.match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/)))return ok(m[1],m[2]);
  return null}
 async function openMapPick(){syncDraft();const d=draft;
- let c=d&&d.lat?[d.lat,d.lng]:(S.lastLL?[S.lastLL.lat,S.lastLL.lng]:[21.4225,39.8262]);
+ const LL0=S.lastLL?(Array.isArray(S.lastLL)?S.lastLL:[S.lastLL.lat,S.lastLL.lng]):null;
+ let c=d&&isFinite(+d.lat)&&d.lat?[+d.lat,+d.lng]:(LL0&&isFinite(+LL0[0])&&isFinite(+LL0[1])?[+LL0[0],+LL0[1]]:[21.4225,39.8262]);
  const o=document.createElement("div");o.id="mpick";
  o.innerHTML=`<div class="mph"><button class="btn sm" onclick="closeMapPick()">✕</button><input class="i" id="mpQ" placeholder="Cari tempat / tampal koordinat" enterkeyhint="search" onkeydown="if(event.key==='Enter'){this.blur();mpSearch()}"><button class="btn sm pri" onclick="mpSearch()">🔍</button></div>
  <div id="mpMap"><div id="mpPin">📍</div><div id="mpRes"></div></div>
@@ -730,7 +731,7 @@ async function openMapPick(){syncDraft();const d=draft;
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mpMap);
  L.control.zoom({position:"bottomright"}).addTo(mpMap);
  const upd=()=>{const p=mpMap.getCenter();$("#mpLL").textContent=`📍 ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · seret peta untuk ubah`};mpMap.on("move",upd);upd();
- mpMap.on("movestart",()=>{const r=$("#mpRes");if(r)r.style.display="none"})}
+ mpMap.on("movestart",()=>{const r=$("#mpRes");if(r)r.style.display="none"});setTimeout(()=>mpMap&&mpMap.invalidateSize(),250)}
 function closeMapPick(fromPop){const o=$("#mpick");if(!o)return;if(mpMap){mpMap.remove();mpMap=null}o.remove();if(!fromPop){mpSkip=true;history.back()}}
 async function mpSearch(){const q=$("#mpQ").value.trim();if(!q)return;const ll=parseLL(q);const r=$("#mpRes");
  if(ll){if(mpMap)mpMap.setView(ll,18);else{draft.lat=ll[0];draft.lng=ll[1];draft.acc=0;closeMapPick();placeForm()}return}
@@ -1519,7 +1520,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v3.0 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v3.1 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
