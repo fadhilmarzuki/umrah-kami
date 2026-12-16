@@ -357,7 +357,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v3.1 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v3.2 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -543,6 +543,10 @@ const LS="umrahkami_v1";
 const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},itin:{title:"",days:[]},khatam:null,khatamJ:null,khatamId:"",waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
+/* Huruf besar pada awal setiap perkataan untuk nama khas (bin/binti/bt/al- kekal kecil) */
+const TC_LOW=new Set(["bin","binti","bt","bte","b.","al","el","van","de"]);
+function tc(v){return String(v??"").replace(/\s+/g," ").trim().split(" ").map((w,i)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&TC_LOW.has(lw))return lw;if(/^al-/i.test(w)&&i>0)return "al-"+tc(w.slice(3));return w.charAt(0).toLocaleUpperCase("ms")+w.slice(1)}).join(" ")}
+(function tcMigrate(){try{const st=S.settings;["name","partnerName","mutawwifName","agency"].forEach(k=>{if(st[k])st[k]=tc(st[k])});(S.places||[]).forEach(p=>{if(p.name)p.name=tc(p.name)});(S.waris||[]).forEach(w=>{if(w.n)w.n=tc(w.n)});(S.contacts||[]).forEach(c=>{if(c.n)c.n=tc(c.n)});if(S.khatamJ){if(S.khatamJ.name)S.khatamJ.name=tc(S.khatamJ.name);if(S.khatamJ.group&&S.khatamJ.group.name)S.khatamJ.group.name=tc(S.khatamJ.group.name)}}catch(e){}})();
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Gagal simpan: storan penuh")}}
 
 /* ===================== HELPERS ===================== */
@@ -699,7 +703,7 @@ function drawDraftPhotos(){const el=$("#pfPhotos");if(!el)return;el.innerHTML=dr
 async function addDraftPhoto(cam){syncDraft();const data=await pickPhoto(cam);if(data){draft._photos.push({id:uid(),data});drawDraftPhotos()}}
 let gpsAbort=false;function placeCleanup(){gpsAbort=true}
 async function grabGps(){gpsAbort=false;const el=()=>$("#pfGps");if(el())el().innerHTML="⏳ Mencari isyarat GPS… (tunggu hingga ±15 m jika boleh)";try{const p=await getFix(p=>{if(el())el().innerHTML=`⏳ ±${Math.round(p.coords.accuracy)} m… memperbaiki ketepatan`});if(gpsAbort||!draft)return;draft.lat=p.coords.latitude;draft.lng=p.coords.longitude;draft.acc=p.coords.accuracy;draft.src="gps";if(el())el().innerHTML=`✅ ${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)} (±${Math.round(draft.acc)} m)`;vib(40)}catch(e){if(el())el().innerHTML="⚠️ "+geoErr(e)}}
-async function savePlace(){syncDraft();const d=draft;if(!d.name)d.name=PTYPE[d.type].n;for(const p of d._photos){if(p.del&&p.old)await delPhoto(p.id);else if(!p.del&&!p.old)await putPhoto({id:p.id,placeId:d.id,cat:TYPE2CAT[d.type],data:p.data,note:d.name,ts:Date.now()})}const{_new,_photos,...clean}=d;if(_new)clean.ts=Date.now();const i=S.places.findIndex(x=>x.id===d.id);if(i>=0)S.places[i]=clean;else S.places.push(clean);save();draft=null;history.back();toast("Lokasi disimpan ✓");vib(40);if(cur==="lokasi")renderPlaces();else render(cur)}
+async function savePlace(){syncDraft();const d=draft;if(!d.name)d.name=PTYPE[d.type].n;d.name=tc(d.name);for(const p of d._photos){if(p.del&&p.old)await delPhoto(p.id);else if(!p.del&&!p.old)await putPhoto({id:p.id,placeId:d.id,cat:TYPE2CAT[d.type],data:p.data,note:d.name,ts:Date.now()})}const{_new,_photos,...clean}=d;if(_new)clean.ts=Date.now();const i=S.places.findIndex(x=>x.id===d.id);if(i>=0)S.places[i]=clean;else S.places.push(clean);save();draft=null;history.back();toast("Lokasi disimpan ✓");vib(40);if(cur==="lokasi")renderPlaces();else render(cur)}
 async function deletePlace(){if(!confirm("Padam lokasi ini berserta gambarnya?"))return;const id=draft.id;S.places=S.places.filter(x=>x.id!==id);save();for(const p of (await getPhotos()).filter(x=>x.placeId===id))await delPhoto(p.id);draft=null;history.back();renderPlaces();toast("Dipadam")}
 function sharePlace(id){const p=S.places.find(x=>x.id===id);if(!p)return;let tx=`${PTYPE[p.type].ic} ${p.name}`;if(p.nameAr)tx+=`\n${p.nameAr}`;if(p.addr)tx+=`\n${p.addr}`;if(p.note)tx+=`\nNota: ${p.note}`;if(p.lat)tx+=`\n${mapLink(p.lat,p.lng)}`;shareText(tx)}
 function shareText(tx,toPartner){if(toPartner&&S.settings.partnerPhone){window.open(`https://wa.me/${waNum(S.settings.partnerPhone)}?text=${encodeURIComponent(tx)}`,"_blank");return}if(navigator.share)navigator.share({text:tx}).catch(()=>{});else window.open(`https://wa.me/?text=${encodeURIComponent(tx)}`,"_blank")}
@@ -894,7 +898,7 @@ function warisForm(i){const w=i!=null?S.waris[i]:{n:"",rel:"",p:"",where:"my"};
   <label class="f">Telefon</label><input class="i" id="wP" type="tel" value="${esc(w.p)}" placeholder="cth: 0123456789 atau +966…">
   <label class="f">Lokasi</label><select class="i" id="wW">${Object.entries(WHERE).map(([k,v])=>`<option value="${k}" ${k===w.where?"selected":""}>${v}</option>`).join("")}</select>
   <div class="btns" style="margin-top:14px"><button class="btn pri" onclick="saveWaris(${i??"null"})">💾 Simpan</button>${i!=null?`<button class="btn red" onclick="if(confirm('Padam waris ini?')){S.waris.splice(${i},1);save();history.back();renderSettings()}">🗑️ Padam</button>`:""}</div>`)}
-function saveWaris(i){const w={n:$("#wN").value.trim(),rel:$("#wR").value,p:$("#wP").value.trim(),where:$("#wW").value};if(!w.n||!w.p){toast("Isi nama dan telefon");return}if(i==null)S.waris.push(w);else S.waris[i]=w;save();history.back();setTimeout(()=>render(cur),120);toast("Waris disimpan ✓")}
+function saveWaris(i){const w={n:tc($("#wN").value),rel:$("#wR").value,p:$("#wP").value.trim(),where:$("#wW").value};if(!w.n||!w.p){toast("Isi nama dan telefon");return}if(i==null)S.waris.push(w);else S.waris[i]=w;save();history.back();setTimeout(()=>render(cur),120);toast("Waris disimpan ✓")}
 
 /* ===================== ITINERARY ===================== */
 const PLC={Penerbangan:"#2563eb",Jeddah:"#0891b2",Madinah:"#16a34a",Makkah:"#b45309",Taif:"#7c3aed","Lain-lain":"#475569"};
@@ -1100,7 +1104,7 @@ function kjSavePage(){const k=KJ();let v=parseInt($("#khU").value,10)||0;const m
   const was=kjStats().finished;k.claims[j]=Math.max(k.claims[j],Math.max(jRange(j)[0]-1,v));(k.log=k.log||[]).push({ts:Date.now(),page:v});save();history.back();vib(40);kjSync();
   setTimeout(()=>{renderKhatam();const st=kjStats();toast(!was&&st.finished?"🎉 Bahagian juzuk anda selesai!":mid?`Disimpan ✓ · 🔖 sambung di m/s ${k.bm.page}`:"Disimpan ✓",3000)},150)}
 function khCode(){const A="ABCDFGHJKLMNPQRSTUVWXYZ23456789";let c="K";for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
-function khCreateGroup(){const n=prompt("Nama kumpulan khatam:",S.itin.title?"Khatam "+S.itin.title.split("·")[0].trim():"Khatam Umrah");if(!n||!n.trim())return;KH().group={code:khCode(),name:n.trim().slice(0,60)};khRows=null;save();renderKhatam();khSync()}
+function khCreateGroup(){const n=prompt("Nama kumpulan khatam:",S.itin.title?"Khatam "+S.itin.title.split("·")[0].trim():"Khatam Umrah");if(!n||!n.trim())return;KH().group={code:khCode(),name:tc(n).slice(0,60)};khRows=null;save();renderKhatam();khSync()}
 function khJoinPrompt(){const c=(prompt("Masukkan kod kumpulan (cth: K7QX2M):")||"").trim().toUpperCase();if(!c)return;if(!/^K[A-Z0-9]{5}$/.test(c)){toast("Kod tidak sah");return}khJoin(c,"")}
 async function khJoin(code,name){if(!KH()){window._khPendingJoin={code,name};toast("Tetapkan sasaran anda dahulu");go("khatam");setTimeout(()=>khSetup(false,true),200);return}
   if(KH().group&&KH().group.code!==code)await khLeave(true);
@@ -1172,11 +1176,11 @@ function kjSetup(edit,join){const k=KJ()||{};const days=sortedDays();const t=tod
   <label class="f">Nama anda (dipaparkan pada grid juzuk)</label><input class="i" id="kjN" value="${esc(k.name||(KH()&&KH().name)||S.settings.name||"")}">
   <label class="f">Tarikh sasaran khatam kumpulan</label><input class="i" type="date" id="kjT" value="${k.target||(last>t?last:t)}">
   <button class="btn pri blk" style="margin-top:14px" onclick="kjSave(${edit?"true":"false"},${join?`'${join.code}'`:"null"})">${edit?"💾 Simpan":join?"✓ Sertai kumpulan":"➕ Cipta kumpulan"}</button>`)}
-async function kjSave(edit,joinCode){const name=$("#kjN").value.trim()||S.settings.name||"Ahli",target=$("#kjT").value;if(!target){toast("Pilih tarikh sasaran");return}
+async function kjSave(edit,joinCode){const name=tc($("#kjN").value)||S.settings.name||"Ahli",target=$("#kjT").value;if(!target){toast("Pilih tarikh sasaran");return}
   if(edit){const k=KJ();k.name=name;k.target=target;k.dayStart=null;save();history.back();setTimeout(()=>{renderKhatam();kjSync()},150);return}
   const gname=joinCode?($("#kjG").value||"Kumpulan "+joinCode):($("#kjG").value.trim()||"Khatam Umrah");
   if(KJ()&&KJ().group&&KJ().group.code!==joinCode)await kjLeave(true);
-  S.khatamJ={name,target,group:{code:joinCode||khCode(),name:gname.slice(0,60),named:!joinCode},claims:{},log:[]};kjRows=null;save();history.back();
+  S.khatamJ={name,target,group:{code:joinCode||khCode(),name:tc(gname).slice(0,60),named:!joinCode},claims:{},log:[]};kjRows=null;save();history.back();
   setTimeout(async()=>{go("khatam");toast(joinCode?"Anda menyertai kumpulan ✓ — pilih juzuk anda":"Kumpulan dicipta ✓ — pilih juzuk & jemput ahli",3500);await kjLoad();renderKhatam()},150)}
 function kjInvite(){const g=KJ().group;const url=location.origin+location.pathname+"#khatam="+g.code+"~"+encodeURIComponent(g.name)+"~j";
   const text=`📖 Jom khatam al-Quran berkumpulan "${g.name}" — kita bahagikan 30 juzuk!\nTekan pautan ini, kemudian pilih juzuk anda dalam app Umrah Kami (kod: ${g.code}):\n${url}`;
@@ -1496,13 +1500,13 @@ function renderEmerg(){
   <div class="mut" style="margin-top:10px">💡 Tambah nombor <b>Konsulat Jeneral Malaysia di Jeddah</b>, <b>Kedutaan Malaysia di Riyadh</b> &amp; pejabat agensi (dapatkan dari agensi / laman Wisma Putra).</div></div>
   <div class="card"><h3>Maklumat perubatan saya</h3><div class="mut">Disimpan dalam telefon ini sahaja.</div><textarea class="i" style="margin-top:8px" id="medTx" placeholder="cth: ubat harian, alahan, kumpulan darah">${esc(s.medical)}</textarea><button class="btn sm" style="margin-top:8px" onclick="S.settings.medical=$('#medTx').value;save();toast('Disimpan ✓')">💾 Simpan</button></div>`;
 }
-function addContact(){const n=prompt("Nama / organisasi:");if(!n)return;const p=prompt("Nombor telefon (dengan kod negara, cth +966…):");if(!p)return;S.contacts.push({n,p});save();renderEmerg()}
+function addContact(){const n=prompt("Nama / organisasi:");if(!n)return;const p=prompt("Nombor telefon (dengan kod negara, cth +966…):");if(!p)return;S.contacts.push({n:tc(n),p});save();renderEmerg()}
 function delContact(i){if(!confirm("Padam nombor ini?"))return;S.contacts.splice(i,1);save();renderEmerg()}
 
 /* ===================== SETTINGS ===================== */
 function renderSettings(){
   const s=S.settings;
-  const f=(k,l,ph,type="text")=>`<label class="f">${l}</label><input class="i" type="${type}" value="${esc(s[k])}" placeholder="${ph}" onchange="S.settings['${k}']=this.value.trim();save()">`;
+  const f=(k,l,ph,type="text")=>`<label class="f">${l}</label><input class="i" type="${type}" value="${esc(s[k])}" placeholder="${ph}" onchange="S.settings['${k}']=${["name","partnerName","mutawwifName","agency"].includes(k)?"tc(this.value)":"this.value.trim()"};${["name","partnerName","mutawwifName","agency"].includes(k)?"this.value=S.settings['"+k+"'];":""}save()">`;
   $("#setBox").innerHTML=`
   <div class="card"><h3>Maklumat saya</h3>${f("name","Nama penuh","cth: Muhamad Fadhil")}
   <label class="f">Jantina (untuk teks Kad Saya Sesat)</label><select class="i" onchange="S.settings.gender=this.value;save()"><option value="L" ${s.gender==="L"?"selected":""}>Lelaki</option><option value="P" ${s.gender==="P"?"selected":""}>Perempuan</option></select></div>
@@ -1520,7 +1524,7 @@ function renderSettings(){
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v3.1 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v3.2 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
