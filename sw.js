@@ -1,4 +1,4 @@
-const CACHE = 'umrahkami-v29';
+const CACHE = 'umrahkami-v30';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './lib/hafs.woff2', './lib/quran.json'];
 
 self.addEventListener('install', e => {

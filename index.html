@@ -356,9 +356,10 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openLost()"><span class="ic">🆘</span>Kad Saya Sesat</button>
     <button class="tile" onclick="openTour()"><span class="ic">🧭</span>Tur App</button>
     <button class="tile" onclick="shareApp()"><span class="ic">📤</span>Kongsi App</button>
+    <button class="tile" onclick="openPack()"><span class="ic">📦</span>Pakej Kumpulan</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v3.7 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v3.8 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -681,7 +682,7 @@ async function renderPlaces(){
   for(const t of ["hotel","pintu","temu","lain"]){
     const list=S.places.filter(p=>p.type===t).sort((a,b)=>b.ts-a.ts);
     h+=`<h2 class="sec">${PTYPE[t].ic} ${PTYPE[t].n}</h2>`;
-    h+=list.map(p=>`<div class="card"><div class="place"><div class="th" ${thumb(p.id)}>${thumb(p.id)?"":PTYPE[t].ic}</div><div class="pi"><b>${esc(p.name||PTYPE[t].n)}</b><span>${p.lat?(p.src==="peta"&&!p.acc?`🗺️ dari peta`:`📡 ±${Math.round(p.acc)} m`):"⚠️ Tiada GPS"} · ${fmtDT(p.ts)}</span>${p.note?`<div class="mut" style="font-size:13px">${esc(p.note)}</div>`:""}</div></div><div class="acts"><button class="btn pri sm grow" onclick="navTo('${p.id}')">🧭 Bawa saya</button><button class="btn sm" onclick="sharePlace('${p.id}')">📤</button><button class="btn sm" onclick="editPlace('${p.id}')">✏️</button></div></div>`).join("")||`<div class="card empty" style="margin:6px 0">Belum disimpan</div>`;
+    h+=list.map(p=>`<div class="card"><div class="place"><div class="th" ${thumb(p.id)}>${thumb(p.id)?"":PTYPE[t].ic}</div><div class="pi"><b>${esc(p.name||PTYPE[t].n)}</b><span>${p.lat?(p.src==="pakej"&&!p.acc?`📦 dari pakej`:p.src==="peta"&&!p.acc?`🗺️ dari peta`:`📡 ±${Math.round(p.acc)} m`):"⚠️ Tiada GPS"} · ${fmtDT(p.ts)}</span>${p.note?`<div class="mut" style="font-size:13px">${esc(p.note)}</div>`:""}</div></div><div class="acts"><button class="btn pri sm grow" onclick="navTo('${p.id}')">🧭 Bawa saya</button><button class="btn sm" onclick="sharePlace('${p.id}')">📤</button><button class="btn sm" onclick="editPlace('${p.id}')">✏️</button></div></div>`).join("")||`<div class="card empty" style="margin:6px 0">Belum disimpan</div>`;
     h+=`<button class="btn sm" style="margin:4px 0 6px" onclick="newPlace('${t}',${t!=="hotel"})">➕ Tambah ${PTYPE[t].n.toLowerCase()}</button>`;
   }
   $("#placeList").innerHTML=h;
@@ -977,6 +978,49 @@ async function checkItinLink(raw){
     openModal(`${mhead("🗓️ Import itinerari?")}<div class="card"><b>${esc(it.title||"Itinerari umrah")}</b><div class="mut">${it.days.length} hari · ${esc(fmtDay(it.days[0].date))} – ${esc(fmtDay(it.days[it.days.length-1].date))}</div></div>${S.itin.days.length?`<div class="mut" style="margin:6px 2px">⚠️ Jadual sedia ada dalam app ini akan digantikan.</div>`:""}<div class="btns" style="margin-top:12px"><button class="btn pri" onclick="S.itin=window._pendingItin;save();history.back();setTimeout(()=>{itinTab='jadual';go('itin');toast('Itinerari diimport ✓')},150)">✓ Import</button><button class="btn" onclick="history.back()">Batal</button></div>`);
   }catch(e){toast("Pautan itinerari tidak sah atau tidak lengkap",3500)}
 }
+
+/* --- Pakej kumpulan: itinerari + lokasi + apps, tanpa maklumat peribadi (#pakej=) --- */
+function openPack(){
+  const pl=S.places||[],it=S.itin&&S.itin.days&&S.itin.days.length;
+  openModal(`${mhead("📦 Kongsi Pakej Kumpulan")}
+  <div class="card mut" style="font-size:14px">Hantar persediaan anda kepada jemaah lain melalui satu pautan. <b>Tiada maklumat peribadi</b> dihantar — nama, waris, maklumat perubatan, nombor bilik, gambar, dokumen dan kemajuan khatam kekal dalam telefon anda.</div>
+  <div class="card"><h3 style="font-size:15px">Pilih kandungan</h3>
+  <label class="ck"><input type="checkbox" id="pkIt" ${it?"checked":"disabled"}><span>🗓️ Itinerari ${it?`<span class="mut">(${S.itin.days.length} hari)</span>`:`<span class="mut">— belum ada</span>`}</span></label>
+  ${pl.map((p,i)=>`<label class="ck"><input type="checkbox" class="pkPl" data-i="${i}" ${p.lat&&p.type!=="lain"?"checked":""} ${p.lat?"":"disabled"}><span>${PTYPE[p.type]?.ic||"📍"} ${esc(p.name)}${p.lat?"":` <span class="mut">— tiada GPS</span>`}</span></label>`).join("")}
+  <label class="ck"><input type="checkbox" id="pkAp" checked><span>📲 Senarai Apps Penting <span class="mut">(${S.apps.length})</span></span></label></div>
+  <div class="btns"><button class="btn wa blk" onclick="sendPack()">📤 Kongsi pautan pakej</button></div>
+  <div class="mut" style="font-size:12px;margin-top:8px">Penerima perlu buka pautan dalam Chrome. App akan terbuka dan meminta mereka mengesahkan import.</div>`)}
+async function sendPack(){
+  const pk={v:1};
+  if($("#pkIt")&&$("#pkIt").checked)pk.i={t:S.itin.title,d:S.itin.days.map(d=>[d.date,d.title,d.place||[],d.items||[],d.meals||""])};
+  const pls=[...document.querySelectorAll(".pkPl:checked")].map(e=>S.places[+e.dataset.i]).filter(Boolean);
+  if(pls.length)pk.p=pls.map(p=>[p.type,p.name||"",p.nameAr||"",p.addr||"",p.note||"",+(+p.lat).toFixed(6),+(+p.lng).toFixed(6)]);
+  if($("#pkAp").checked)pk.a=S.apps.map(a=>({id:a.id,n:a.n,ic:a.ic,c:a.c,pkg:a.pkg,url:a.url}));
+  if(!pk.i&&!pk.p&&!pk.a){toast("Pilih sekurang-kurangnya satu kandungan");return}
+  const url=location.origin+location.pathname+"#pakej="+await zip(JSON.stringify(pk));
+  const parts=[pk.i?"itinerari":"",pk.p?`${pk.p.length} lokasi penting`:"",pk.a?"senarai apps":""].filter(Boolean).join(", ");
+  const text=`🕋 Pakej Umrah Kami${pk.i&&S.itin.title?` — ${S.itin.title}`:""}\nMengandungi ${parts}.\nBuka pautan ini dalam Chrome untuk pasang app & import:\n${url}`;
+  try{if(navigator.share){await navigator.share({title:"Pakej Umrah Kami",text});return}}catch(e){if(e.name==="AbortError")return}
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
+async function checkPackLink(raw){
+  try{const j=JSON.parse(await unzip(raw));if(!j.i&&!j.p&&!j.a)throw 0;window._pk=j;
+    const it=j.i&&j.i.d&&j.i.d.length;
+    openModal(`${mhead("📦 Import Pakej Kumpulan?")}
+    <div class="card mut" style="font-size:14px">Seseorang berkongsi persediaan umrah dengan anda. Pilih apa yang mahu dimasukkan ke app ini.</div>
+    <div class="card">
+    ${it?`<label class="ck"><input type="checkbox" id="piIt" checked><span>🗓️ Itinerari: <b>${esc(j.i.t||"Itinerari umrah")}</b> <span class="mut">(${j.i.d.length} hari)</span>${S.itin.days.length?`<br><span class="mut" style="font-size:12px">⚠️ Jadual sedia ada akan digantikan</span>`:""}</span></label>`:""}
+    ${(j.p||[]).map((p,i)=>`<label class="ck"><input type="checkbox" class="piPl" data-i="${i}" checked><span>${PTYPE[p[0]]?.ic||"📍"} ${esc(p[1])}${p[4]?`<br><span class="mut" style="font-size:12px">${esc(p[4])}</span>`:""}</span></label>`).join("")}
+    ${j.a?`<label class="ck"><input type="checkbox" id="piAp" checked><span>📲 Apps Penting <span class="mut">(${j.a.length} app; yang belum ada sahaja ditambah)</span></span></label>`:""}
+    </div><div class="btns"><button class="btn pri" onclick="doPackImport()">✓ Import</button><button class="btn" onclick="history.back()">Batal</button></div>`);
+  }catch(e){toast("Pautan pakej tidak sah atau tidak lengkap",3500)}}
+function doPackImport(){const j=window._pk;let n=[];
+  if(j.i&&$("#piIt")&&$("#piIt").checked){S.itin={title:j.i.t||"",days:j.i.d.map(a=>({date:a[0]||"",title:a[1]||"",place:a[2]||[],items:a[3]||[],meals:a[4]||""}))};n.push("itinerari")}
+  let np=0;document.querySelectorAll(".piPl:checked").forEach(e=>{const p=j.p[+e.dataset.i];if(!p)return;const[type,name,nameAr,addr,note,lat,lng]=p;
+    if((S.places||[]).some(x=>x.lat&&Math.abs(x.lat-lat)<3e-4&&Math.abs(x.lng-lng)<3e-4&&(x.name||"").toLowerCase()===(name||"").toLowerCase()))return;
+    S.places.push({id:uid(),type:PTYPE[type]?type:"lain",name,nameAr,addr,room:"",note,lat,lng,acc:0,src:"pakej",ts:Date.now()});np++});
+  if(np)n.push(`${np} lokasi`);
+  if(j.a&&$("#piAp")&&$("#piAp").checked){let na=0;j.a.forEach(a=>{if(!a||!a.n)return;if(S.apps.some(x=>x.id===a.id||(a.pkg&&x.pkg===a.pkg)||(a.url&&x.url===a.url)))return;S.apps.push({id:a.id||uid(),n:a.n,ic:a.ic||"📱",c:a.c||"#335",pkg:a.pkg,url:a.url});na++});if(na)n.push(`${na} app`)}
+  save();history.back();setTimeout(()=>{go("home");toast(n.length?`Diimport: ${n.join(", ")} ✓`:"Tiada yang baharu untuk diimport",3500);setTimeout(maybeTour,1200)},150)}
 let pdfjsP=null;
 function loadPdfjs(){if(!pdfjsP)pdfjsP=import("./lib/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";return m});return pdfjsP}
 async function fileToPages(f,st){
@@ -1521,9 +1565,10 @@ function renderSettings(){
   <div class="card"><h3>Kongsi &amp; Pasang</h3><div class="mut">Kongsikan app ini dengan keluarga &amp; rakan yang akan ke Tanah Suci.</div>
   <button class="btn blk" style="margin-top:10px" onclick="openTour()">🧭 Tur pengenalan app</button>
   <button class="btn wa blk" style="margin-top:10px" onclick="shareApp()">📤 Kongsi app Umrah Kami</button>
+  <button class="btn blk" style="margin-top:10px" onclick="openPack()">📦 Kongsi pakej kumpulan (itinerari, lokasi, apps)</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v3.7 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v3.8 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
@@ -1561,7 +1606,7 @@ function openTour(){if($("#tour"))return;const d=document.createElement("div");d
 function tourGo(i){tourI=Math.max(0,Math.min(TOUR.length-1,i));const d=$("#tour");if(!d)return;d.querySelector(".ttr").style.transform=`translateX(-${tourI*100}%)`;
  d.querySelectorAll(".tdots i").forEach((e,j)=>e.classList.toggle("on",j===tourI));$("#tPrev").style.visibility=tourI?"visible":"hidden";$("#tNext").textContent=tourI>=TOUR.length-1?"Mula 🤲":"Seterusnya ›"}
 function closeTour(){const d=$("#tour");if(d)d.remove();if(!S.tourDone){S.tourDone=Date.now();save();setTimeout(maybeAskInstall,500)}}
-function maybeTour(){const fresh=!S.tourDone&&!S.installAsked&&!(S.places||[]).length&&!S.settings.name;if(fresh)openTour();else maybeAskInstall()}
+function maybeTour(){const fresh=!S.tourDone&&!S.installAsked&&!S.settings.name;if(fresh)openTour();else maybeAskInstall()}
 function maybeAskInstall(){if(isStandalone()||S.installAsked||$("#modal").classList.contains("on"))return;openInstall(true)}
 function applyTheme(){document.body.classList.toggle("light",S.settings.theme==="light");document.documentElement.style.setProperty("--ar",S.settings.fontAr+"px");document.querySelector('meta[name=theme-color]').content="#0f3d2e"}
 async function exportData(){const photos=await getPhotos();const blob=new Blob([JSON.stringify({v:1,S,photos})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`umrah-kami-sandaran-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Fail sandaran dimuat turun")}
@@ -1570,11 +1615,11 @@ async function wipeAll(){if(!confirm("Padam SEMUA data (lokasi, gambar, senarai 
 
 /* ===================== INIT ===================== */
 applyTheme();
-const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("itin=")?rawHash.slice(5):null;const khLink=rawHash.startsWith("khatam=")?rawHash.slice(7):null;
-const start=(itinLink||khLink)?"home":(rawHash||"home");
+const rawHash=(location.hash||"").slice(1);const itinLink=rawHash.startsWith("itin=")?rawHash.slice(5):null;const khLink=rawHash.startsWith("khatam=")?rawHash.slice(7):null;const pkLink=rawHash.startsWith("pakej=")?rawHash.slice(6):null;
+const start=(itinLink||khLink||pkLink)?"home":(rawHash||"home");
 history.replaceState({p:"home"},"","#home");
 go(TITLES[start]&&start!=="home"?start:"home");
-setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else if(khLink)checkKhatamLink(khLink);else setTimeout(maybeTour,600)},3000);
+setTimeout(()=>{$("#splash").classList.add("hide");setTimeout(()=>$("#splash").remove(),700);if(itinLink)checkItinLink(itinLink);else if(pkLink)checkPackLink(pkLink);else if(khLink)checkKhatamLink(khLink);else setTimeout(maybeTour,600)},3000);
 if(S.khatam&&S.khatam.pending)setTimeout(khSync,4000);if(S.khatamJ&&S.khatamJ.pending)setTimeout(kjSync,5000);
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
