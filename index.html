@@ -359,7 +359,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openPack()"><span class="ic">📦</span>Pakej Kumpulan</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v3.8 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v3.9 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -635,7 +635,7 @@ function renderGuide(){
     guideBuilt=true;
   }
 }
-function openStep(id){renderGuide();const el=$("#st-"+id);if(el){el.open=true;setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),80)}}
+function openStep(id){renderGuide();const el=$("#st-"+id);if(el){el.open=true;setTimeout(()=>{const hd=document.querySelector("header"),sr=document.querySelector("#p-guide .search");el.style.scrollMarginTop=((hd?hd.getBoundingClientRect().bottom:70)+(sr?sr.offsetHeight:0)+8)+"px";el.scrollIntoView({behavior:"smooth",block:"start"})},80)}}
 function toggleStep(id){S.steps[id]=!S.steps[id];save();guideBuilt=false;renderGuide();openStep(id);if(S.steps[id]){vib(40);toast("Alhamdulillah ✓");const i=STEPS.findIndex(x=>x.id===id);if(STEPS[i+1]){const el=$("#st-"+id);if(el)el.open=false;openStep(STEPS[i+1].id)}}}
 function resetSteps(){if(!confirm("Set semula semua tanda kemajuan umrah?"))return;S.steps={};save();guideBuilt=false;renderGuide();toast("Kemajuan diset semula")}
 function filterGuide(){const q=$("#gq").value.trim().toLowerCase();document.querySelectorAll("#p-guide details.step").forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.style.display=hit?"":"none";if(q&&hit)d.open=true})}
@@ -1568,7 +1568,7 @@ function renderSettings(){
   <button class="btn blk" style="margin-top:10px" onclick="openPack()">📦 Kongsi pakej kumpulan (itinerari, lokasi, apps)</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v3.8 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v3.9 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
