@@ -54,6 +54,7 @@ a{color:var(--gold)}
 #mpRes button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:var(--fg,#fff);padding:11px 14px;font:inherit;font-size:14px}
 #mpick .mpf{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 @font-face{font-family:"Hafs";src:url("lib/hafs.woff2") format("woff2");font-display:block}
+.lost .crow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}.lost .crow a{flex:1;min-width:0;max-width:140px;padding:10px 4px;border-radius:12px;background:#1f6b4f;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;text-align:center}
 #splash.hide{opacity:0;visibility:hidden}
 #splash svg{width:150px;height:150px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(212,175,55,.35))}
 #splash h1{font-size:34px;margin:18px 0 4px;letter-spacing:.5px;font-weight:800}
@@ -359,7 +360,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openPack()"><span class="ic">📦</span>Pakej Kumpulan</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v3.9 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v4.0 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -777,6 +778,7 @@ function navTo(id){
 }
 
 /* ===================== LOST CARD ===================== */
+function callRow(p){const n=waNum(p);if(!n)return"";const pl="+"+n;return `<div class="crow"><a href="tel:${pl}">📞 Panggil</a><a href="https://wa.me/${n}" target="_blank" rel="noopener" style="background:#25d366">💬 WhatsApp</a><a href="https://t.me/${pl}" target="_blank" rel="noopener" style="background:#229ed9">✈️ Telegram</a></div>`}
 function openLost(){
   const s=S.settings;const h=S.places.filter(p=>p.type==="hotel").sort((a,b)=>b.ts-a.ts)[0];
   const f=s.gender==="P";
@@ -786,8 +788,8 @@ function openLost(){
     <div class="len">I am an Umrah pilgrim from <b>Malaysia</b> and I am lost.<br>Please help me get to my hotel.</div>
     ${s.name?`<div class="big">${esc(s.name)}</div>`:""}
     <div class="hotel">${h?`<div style="font-size:13px;color:#666">HOTEL / فندق</div>${h.nameAr?`<div class="har">${esc(h.nameAr)}</div>`:""}<div class="big">${esc(h.name)}</div>${h.addr?`<div style="margin-top:4px">${esc(h.addr)}</div>`:""}${h.room?`<div style="margin-top:4px">Room / غرفة: <b>${esc(h.room)}</b></div>`:""}`:`<div style="color:#b00">Hotel belum disimpan — tambah di tab Lokasi</div>`}</div>
-    ${s.mutawwifPhone?`<div class="hotel"><div style="font-size:13px;color:#666">GROUP LEADER / المرشد</div><div class="big">${esc(s.mutawwifName||"Mutawwif")}</div><div class="big" dir="ltr">${esc(s.mutawwifPhone)}</div></div>`:""}
-    ${allWaris().length?`<div class="hotel"><div style="font-size:13px;color:#666">FAMILY / العائلة</div>${allWaris().sort((a,b)=>(a.where==="sini"?0:1)-(b.where==="sini"?0:1)).map(w=>`<div style="margin:6px 0"><div class="big" dir="ltr">${esc(intlNum(w.p))}</div><div>${esc(w.n)}${w.rel?` (${esc(w.rel)})`:""} · ${w.where==="sini"?"in Saudi Arabia":"in Malaysia"}</div></div>`).join("")}</div>`:""}
+    ${s.mutawwifPhone?`<div class="hotel"><div style="font-size:13px;color:#666">GROUP LEADER / المرشد</div><div class="big">${esc(s.mutawwifName||"Mutawwif")}</div><div class="big" dir="ltr">${esc(s.mutawwifPhone)}</div>${callRow(s.mutawwifPhone)}</div>`:""}
+    ${allWaris().length?`<div class="hotel"><div style="font-size:13px;color:#666">FAMILY / العائلة</div>${allWaris().sort((a,b)=>(a.where==="sini"?0:1)-(b.where==="sini"?0:1)).map(w=>`<div style="margin:6px 0"><div class="big" dir="ltr">${esc(intlNum(w.p))}</div><div>${esc(w.n)}${w.rel?` (${esc(w.rel)})`:""} · ${w.where==="sini"?"in Saudi Arabia":"in Malaysia"}</div>${callRow(w.p)}</div>`).join("")}</div>`:""}
     ${s.medical?`<div class="hotel" style="text-align:left"><div style="font-size:13px;color:#666;text-align:center">MEDICAL / معلومات طبية</div><div>${esc(s.medical)}</div></div>`:""}
   </div>
   <div class="btns" style="margin-top:12px">${s.mutawwifPhone?`<a class="btn grn" href="tel:${phoneClean(s.mutawwifPhone)}">📞 Mutawwif</a>`:""}${s.partnerPhone?`<a class="btn grn" href="tel:${phoneClean(s.partnerPhone)}">📞 ${utamaLabel()}</a>`:""}</div>
@@ -1568,7 +1570,7 @@ function renderSettings(){
   <button class="btn blk" style="margin-top:10px" onclick="openPack()">📦 Kongsi pakej kumpulan (itinerari, lokasi, apps)</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v3.9 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v4.0 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
