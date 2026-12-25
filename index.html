@@ -55,6 +55,16 @@ a{color:var(--gold)}
 #mpick .mpf{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 @font-face{font-family:"Hafs";src:url("lib/hafs.woff2") format("woff2");font-display:block}
 .lost .crow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}.lost .crow a{flex:1;min-width:0;max-width:140px;padding:10px 4px;border-radius:12px;background:#1f6b4f;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;text-align:center}
+
+#tmode{position:fixed;inset:0;z-index:400;background:#000;color:#cfd8d3;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
+#tmode .tmz{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative}
+#tmode .tmn{font-size:150px;font-weight:800;line-height:1;color:#d4af37}
+#tmode .tml{font-size:22px;margin-top:6px}
+#tmode .tmh{font-size:15px;opacity:.75;margin-top:18px;max-width:340px;line-height:1.5}
+#tmode .tmf{position:absolute;left:0;bottom:0;height:8px;background:#d4af37;width:0}
+#tmode .tmb{display:flex;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+#tmode .tmb button{flex:1;background:#151a17;color:#cfd8d3;border:1px solid #2a332e;border-radius:14px;padding:14px;font:inherit;font-size:15px}
+#tmode.flash .tmz{background:#16301f}
 #splash.hide{opacity:0;visibility:hidden}
 #splash svg{width:150px;height:150px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(212,175,55,.35))}
 #splash h1{font-size:34px;margin:18px 0 4px;letter-spacing:.5px;font-weight:800}
@@ -319,6 +329,7 @@ body.light .doa .rm{color:#8a6d12}
 <!-- ============ COUNTER ============ -->
 <section class="page" id="p-kira">
   <div class="seg"><button id="mTawaf" onclick="setMode('tawaf')">🕋 Tawaf</button><button id="mSaie" onclick="setMode('saie')">🚶 Sa'ie</button></div>
+  <div class="btns" style="margin-top:8px"><button class="btn sm" id="mdBtn" onclick="toggleMediaCtl()">🔒 Skrin kunci / earbuds</button><button class="btn sm" onclick="openTMode()">📱 Mod skrin penuh</button></div>
   <div class="ringwrap">
     <svg viewBox="0 0 200 200" id="ring"></svg>
     <div class="ringc"><div class="big" id="cNum">0</div><div class="of">daripada 7</div><div class="dir" id="cDir"></div></div>
@@ -360,7 +371,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openPack()"><span class="ic">📦</span>Pakej Kumpulan</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v4.2 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v4.3 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -600,7 +611,7 @@ const TITLES={home:["Umrah Kami","Teman ibadah kita"],guide:["Panduan & Bacaan",
 const NAVOF={quran:"lagi",khatam:"lagi",tempat:"lagi",dokumen:"lagi",itin:"lagi",apps:"lagi",semak:"lagi",galeri:"lagi",pasangan:"lagi",kecemasan:"lagi",tetapan:"lagi"};
 let cur="home",wakeLock=null;
 function go(p){cur=p;document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===(NAVOF[p]||p)));const t=TITLES[p]||TITLES.home;$("#htitle").innerHTML=`${t[0]}<small>${t[1]}</small>`;window.scrollTo(0,0);render(p);if(p==="kira")keepAwake(true);else keepAwake(false);if(location.hash!=="#"+p)history.pushState({p},"","#"+p)}
-window.addEventListener("popstate",e=>{if(mpSkip){mpSkip=false;return}if($("#mpick")){closeMapPick(true);return}if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
+window.addEventListener("popstate",e=>{if(tmSkip){tmSkip=false;return}if($("#tmode")){closeTMode(true);return}if(mpSkip){mpSkip=false;return}if($("#mpick")){closeMapPick(true);return}if($("#modal").classList.contains("on")){closeModal();return}const p=(location.hash||"#home").slice(1);if(TITLES[p]){cur=p;go(p)}});
 function render(p){({home:renderHome,guide:renderGuide,kira:renderKira,lokasi:renderPlaces,semak:renderCheck,galeri:renderGallery,pasangan:renderPartner,kecemasan:renderEmerg,apps:renderApps,itin:renderItin,dokumen:renderDocs,tempat:renderTempat,khatam:renderKhatam,quran:renderQuran,tetapan:renderSettings}[p]||(()=>{}))()}
 async function keepAwake(on){try{if(on&&"wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>wakeLock=null)}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur==="kira")keepAwake(true)});
@@ -675,8 +686,53 @@ function renderKira(){
     doa=n<7?[...(n===0?["niatSaie","safa"]:[]),"zikirBukit",...SAIE_R[n],"hijau"]:["selepasSaie","tahalul","tahalul2"];
   }
   $("#cDir").textContent=dir;$("#cHint").innerHTML=hint;$("#cDoa").innerHTML=pre.map(doaCard).join("")+extra+doa.map(doaCard).join("");
-  $("#cLog").innerHTML=c.log.length?c.log.map((t,i)=>`<div><span>${m==="tawaf"?"Pusingan":"Perjalanan"} ${i+1}</span><span>${fmtT(t)}${i>0?` · ${Math.round((t-c.log[i-1])/60000)} min`:""}</span></div>`).join(""):`<div class="empty" style="padding:6px">Belum bermula</div>`;
+  mdUpdate();$("#cLog").innerHTML=c.log.length?c.log.map((t,i)=>`<div><span>${m==="tawaf"?"Pusingan":"Perjalanan"} ${i+1}</span><span>${fmtT(t)}${i>0?` · ${Math.round((t-c.log[i-1])/60000)} min`:""}</span></div>`).join(""):`<div class="empty" style="padding:6px">Belum bermula</div>`;
 }
+
+/* ---- Kawalan skrin kunci / earbuds (Media Session) ---- */
+var mdAudio=null,mdOn=false,mdBeep=null;
+function mkWav(sec,fn,rate=8000){const n=Math.floor(sec*rate),b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+ for(let i=0;i<n;i++)v.setUint8(44+i,Math.max(0,Math.min(255,Math.round(128+fn(i/rate)))));return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function mdTitle(){const m=S.mode,c=S.counters[m],n=c.n,T=m==="tawaf";
+ return n>=7?(T?"Tawaf selesai ✓":"Sa'ie selesai ✓"):(T?`Tawaf — sedang pusingan ${n+1}/7`:`Sa'ie — perjalanan ${n+1}/7`)}
+function mdUpdate(){if(!mdOn||!("mediaSession" in navigator))return;const c=S.counters[S.mode];
+ navigator.mediaSession.metadata=new MediaMetadata({title:mdTitle(),artist:`Selesai: ${c.n}/7 · ⏭ = +1 · ⏮ = batal`,album:"Umrah Kami",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}
+function mdPing(k){try{if(!mdBeep)mdBeep=new Audio();mdBeep.src=k==="done"?mkWav(.9,t=>(t%.3<.18?38*Math.sin(2*Math.PI*988*t):0)):k==="undo"?mkWav(.18,t=>30*Math.sin(2*Math.PI*440*t)):mkWav(.15,t=>38*Math.sin(2*Math.PI*880*t));mdBeep.play().catch(()=>{})}catch(e){}}
+async function toggleMediaCtl(){
+ if(mdOn){mdOn=false;try{mdAudio.pause()}catch(e){}["play","pause","nexttrack","previoustrack","stop"].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}});try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}$("#mdBtn").textContent="🔒 Skrin kunci / earbuds";$("#mdBtn").classList.remove("grn");toast("Kawalan skrin kunci dimatikan");return}
+ if(!("mediaSession" in navigator)){toast("Telefon ini tidak menyokong kawalan skrin kunci",3500);return}
+ if(!mdAudio){mdAudio=new Audio(mkWav(6,()=>(Math.random()<.5?0:1)));mdAudio.loop=true}
+ try{await mdAudio.play()}catch(e){toast("Tidak dapat dimulakan — cuba sekali lagi",3000);return}
+ mdOn=true;const ms=navigator.mediaSession;
+ ms.setActionHandler("nexttrack",()=>{const b=S.counters[S.mode].n;tapCount();const a=S.counters[S.mode].n;if(a>b)mdPing(a>=7?"done":"one");mdUpdate()});
+ ms.setActionHandler("previoustrack",()=>{undoCount();mdPing("undo");mdUpdate()});
+ ms.setActionHandler("play",()=>{mdAudio.play();ms.playbackState="playing"});
+ ms.setActionHandler("pause",()=>{mdAudio.play();ms.playbackState="playing"});
+ try{ms.setActionHandler("stop",()=>{if(mdOn)toggleMediaCtl()})}catch(e){}
+ ms.playbackState="playing";mdUpdate();
+ $("#mdBtn").textContent="🔒 Skrin kunci: HIDUP";$("#mdBtn").classList.add("grn");
+ openModal(`${mhead("🔒 Kawalan skrin kunci")}<div class="card" style="font-size:15px;line-height:1.6">
+ <b>Kini aktif.</b> Telefon boleh dikunci dan disimpan dalam poket.<ul style="padding-left:18px;margin:8px 0">
+ <li>Tekan butang <b>power</b> → di skrin kunci tekan <b>⏭</b> = tambah 1 pusingan</li><li><b>⏮</b> = batal 1</li>
+ <li><b>Earbuds:</b> tekan/ketuk dua kali (next track) = +1</li><li>Bunyi "bip" pendek = berjaya; 3 bip = selesai 7</li></ul>
+ <span class="mut" style="font-size:13px">Peraturan 3 saat masih aktif — tekanan berganda tidak dikira. Jika kawalan tidak kelihatan di skrin kunci, semak Tetapan Android → Notifikasi → benarkan notifikasi media untuk Chrome.</span></div>
+ <button class="btn pri blk" onclick="history.back()">Faham</button>`)}
+/* ---- Mod skrin penuh: tekan lama di mana-mana ---- */
+var tmT=null;
+function tmRender(){const o=$("#tmode");if(!o)return;const m=S.mode,c=S.counters[m],n=c.n,T=m==="tawaf";
+ o.querySelector(".tmn").textContent=n;o.querySelector(".tml").textContent=n>=7?(T?"Tawaf selesai ✓":"Sa'ie selesai ✓"):`${T?"Pusingan":"Perjalanan"} ${n+1} sedang berjalan · ${n}/7 selesai`;
+ o.querySelector(".tmh").innerHTML=n>=7?"Alhamdulillah. Tekan Keluar untuk melihat doa seterusnya.":(T?"Tekan lama <b>1 saat</b> di mana-mana pada skrin apabila sampai semula di garisan Hajar Aswad.":`Tekan lama <b>1 saat</b> di mana-mana apabila sampai di ${n%2===0?"Marwah":"Safa"}.`)}
+function openTMode(){if($("#tmode"))return;const o=document.createElement("div");o.id="tmode";
+ o.innerHTML=`<div class="tmz"><div style="font-size:14px;letter-spacing:2px;opacity:.6">${S.mode==="tawaf"?"TAWAF":"SA'IE"}</div><div class="tmn"></div><div class="tml"></div><div class="tmh"></div><div class="tmf"></div></div><div class="tmb"><button onclick="tmUndo()">↶ Batal 1</button><button onclick="closeTMode()">✕ Keluar</button></div>`;
+ document.body.appendChild(o);history.pushState({tm:1},"",location.hash);keepAwake(true);tmRender();
+ const z=o.querySelector(".tmz"),f=o.querySelector(".tmf");
+ const start=e=>{e.preventDefault();if(S.counters[S.mode].n>=7)return;f.style.transition="width 1s linear";f.style.width="100%";tmT=setTimeout(()=>{tmT=null;f.style.transition="none";f.style.width="0";const b=S.counters[S.mode].n;tapCount();if(S.counters[S.mode].n>b){o.classList.add("flash");setTimeout(()=>o.classList.remove("flash"),400)}tmRender();mdUpdate()},1000)};
+ const end=()=>{if(tmT){clearTimeout(tmT);tmT=null}f.style.transition="none";f.style.width="0"};
+ z.addEventListener("pointerdown",start);z.addEventListener("pointerup",end);z.addEventListener("pointercancel",end);z.addEventListener("pointerleave",end);z.addEventListener("contextmenu",e=>e.preventDefault())}
+function tmUndo(){undoCount();tmRender();mdUpdate()}
+var tmSkip=false;
+function closeTMode(fromPop){const o=$("#tmode");if(!o)return;o.remove();if(!fromPop){tmSkip=true;history.back()}renderKira()}
 let lastTap=0;
 function tapCount(){const c=S.counters[S.mode];if(c.n>=7)return;const now=Date.now();if(now-lastTap<3000){toast("Tekan sekali sahaja setiap pusingan");return}lastTap=now;c.n++;c.log.push(now);save();vib(c.n>=7?[120,80,120,80,240]:60);toast(c.n>=7?(S.mode==="tawaf"?"Tawaf selesai! Alhamdulillah":"Sa'ie selesai! Alhamdulillah"):(S.mode==="tawaf"?`Pusingan ${c.n} selesai ✓`:`Perjalanan ${c.n} selesai ✓`),c.n>=7?3000:2000);renderKira();window.scrollTo({top:0,behavior:"smooth"})}
 function undoCount(){const c=S.counters[S.mode];if(!c.n)return;c.n--;c.log.pop();save();vib(30);lastTap=0;renderKira();toast("Dibatalkan 1")}
@@ -1577,7 +1633,7 @@ function renderSettings(){
   <button class="btn blk" style="margin-top:10px" onclick="openPack()">📦 Kongsi pakej kumpulan (itinerari, lokasi, apps)</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v4.2 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v4.3 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
