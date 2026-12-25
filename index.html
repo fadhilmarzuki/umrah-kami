@@ -371,7 +371,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openPack()"><span class="ic">📦</span>Pakej Kumpulan</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v4.4 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v4.5 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -546,11 +546,12 @@ const CHECK=[
 {id:"hari",t:"☀️ Setiap Hari (boleh set semula)",daily:true,i:["Kad hotel dalam dompet","Telefon bercas penuh + powerbank","Botol air","Beg kasut","Ubat & pelitup muka","Pintu masuk & titik pertemuan disimpan dalam app","Beritahu peneman/waris ke mana hendak pergi"]}
 ];
 
+const CARD_SVG='<svg viewBox="0 0 40 28" width="34" height="24" style="display:block"><rect x="1" y="1" width="38" height="26" rx="4" fill="#9fe870" stroke="#163300" stroke-width="1.5"/><rect x="6" y="10" width="9" height="7" rx="1.5" fill="#d9d9d9" stroke="#8a8a8a" stroke-width=".8"/><path d="M19 11.5q2 2 0 4M22 10q3.5 3.5 0 7" fill="none" stroke="#163300" stroke-width="1.3" stroke-linecap="round"/></svg>';
 const APPS_DEF=[
 {id:"nusuk",n:"Nusuk",ic:"🕋",c:"#0f766e",pkg:"com.moh.nusukapp"},
 {id:"gmaps",n:"Google Maps",ic:"🗺️",c:"#1a73e8",pkg:"com.google.android.apps.maps"},
 {id:"wa",n:"WhatsApp",ic:"💬",c:"#25d366",pkg:"com.whatsapp"},
-{id:"wise",n:"Wise",ic:"W",c:"#9fe870",fg:"#163300",pkg:"com.transferwise.android"},
+{id:"wise",n:"Wise",ic:"💳",svg:"card",c:"#1f2a24",pkg:"com.transferwise.android"},
 {id:"careem",n:"Careem",ic:"🚕",c:"#16a34a",pkg:"com.careem.acma"},
 {id:"uber",n:"Uber",ic:"🚗",c:"#111111",pkg:"com.ubercab"},
 {id:"translate",n:"Translate",ic:"🔤",c:"#4285f4",pkg:"com.google.android.apps.translate"},
@@ -565,7 +566,7 @@ const LS="umrahkami_v1";
 const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},itin:{title:"",days:[]},khatam:null,khatamJ:null,khatamId:"",waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
-(S.apps||[]).forEach(a=>{if(a.id==="wise"&&a.ic==="💳"){a.ic="W";a.c="#9fe870";a.fg="#163300"}});
+(S.apps||[]).forEach(a=>{if(a.id==="wise"){a.ic="💳";a.svg="card";a.c="#1f2a24";delete a.fg}});
 /* Huruf besar pada awal setiap perkataan untuk nama khas (bin/binti/bt/al- kekal kecil) */
 const TC_LOW=new Set(["bin","binti","bt","bte","b.","al","el","van","de"]);
 function tc(v){return String(v??"").replace(/\s+/g," ").trim().split(" ").map((w,i)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&TC_LOW.has(lw))return lw;if(/^al-/i.test(w)&&i>0)return "al-"+tc(w.slice(3));return w.charAt(0).toLocaleUpperCase("ms")+w.slice(1)}).join(" ")}
@@ -924,7 +925,7 @@ async function quickMsg(i){let tx=QMSG[i];const loc=$("#qLoc").checked;if(loc)tx
 
 /* ===================== APPS ===================== */
 let appsEdit=false;
-function appTile(a,i,edit){return `<button class="app" onclick="${edit?"":`launchApp('${a.id}')`}"><span class="ai" style="background:${esc(a.c||"#334155")}${a.fg?`;color:${esc(a.fg)};font-weight:900;font-family:system-ui,sans-serif`:""}">${esc(a.ic||"📱")}</span>${esc(a.n)}${edit?`<span class="del" onclick="event.stopPropagation();delApp('${a.id}')">✕</span>`:""}</button>`}
+function appTile(a,i,edit){return `<button class="app" onclick="${edit?"":`launchApp('${a.id}')`}"><span class="ai" style="background:${esc(a.c||"#334155")}">${a.svg==="card"?CARD_SVG:esc(a.ic||"📱")}</span>${esc(a.n)}${edit?`<span class="del" onclick="event.stopPropagation();delApp('${a.id}')">✕</span>`:""}</button>`}
 function launchApp(id){
   const a=S.apps.find(x=>x.id===id);if(!a)return;
   if(a.url){window.open(a.url,"_blank");return}
@@ -1061,7 +1062,7 @@ async function sendPack(){
   if($("#pkIt")&&$("#pkIt").checked)pk.i={t:S.itin.title,d:S.itin.days.map(d=>[d.date,d.title,d.place||[],d.items||[],d.meals||""])};
   const pls=[...document.querySelectorAll(".pkPl:checked")].map(e=>S.places[+e.dataset.i]).filter(Boolean);
   if(pls.length)pk.p=pls.map(p=>[p.type,p.name||"",p.nameAr||"",p.addr||"",p.note||"",+(+p.lat).toFixed(6),+(+p.lng).toFixed(6)]);
-  if($("#pkAp").checked)pk.a=S.apps.map(a=>({id:a.id,n:a.n,ic:a.ic,c:a.c,pkg:a.pkg,url:a.url}));
+  if($("#pkAp").checked)pk.a=S.apps.map(a=>({id:a.id,n:a.n,ic:a.ic,c:a.c,pkg:a.pkg,url:a.url,svg:a.svg}));
   if(!pk.i&&!pk.p&&!pk.a){toast("Pilih sekurang-kurangnya satu kandungan");return}
   const url=location.origin+location.pathname+"#pakej="+await zip(JSON.stringify(pk));
   const parts=[pk.i?"itinerari":"",pk.p?`${pk.p.length} lokasi penting`:"",pk.a?"senarai apps":""].filter(Boolean).join(", ");
@@ -1085,7 +1086,7 @@ function doPackImport(){const j=window._pk;let n=[];
     if((S.places||[]).some(x=>x.lat&&Math.abs(x.lat-lat)<3e-4&&Math.abs(x.lng-lng)<3e-4&&(x.name||"").toLowerCase()===(name||"").toLowerCase()))return;
     S.places.push({id:uid(),type:PTYPE[type]?type:"lain",name,nameAr,addr,room:"",note,lat,lng,acc:0,src:"pakej",ts:Date.now()});np++});
   if(np)n.push(`${np} lokasi`);
-  if(j.a&&$("#piAp")&&$("#piAp").checked){let na=0;j.a.forEach(a=>{if(!a||!a.n)return;if(S.apps.some(x=>x.id===a.id||(a.pkg&&x.pkg===a.pkg)||(a.url&&x.url===a.url)))return;S.apps.push({id:a.id||uid(),n:a.n,ic:a.ic||"📱",c:a.c||"#335",pkg:a.pkg,url:a.url});na++});if(na)n.push(`${na} app`)}
+  if(j.a&&$("#piAp")&&$("#piAp").checked){let na=0;j.a.forEach(a=>{if(!a||!a.n)return;if(S.apps.some(x=>x.id===a.id||(a.pkg&&x.pkg===a.pkg)||(a.url&&x.url===a.url)))return;S.apps.push({id:a.id||uid(),n:a.n,ic:a.ic||"📱",c:a.c||"#335",pkg:a.pkg,url:a.url,svg:a.svg==="card"?"card":undefined});na++});if(na)n.push(`${na} app`)}
   save();history.back();setTimeout(()=>{go("home");toast(n.length?`Diimport: ${n.join(", ")} ✓`:"Tiada yang baharu untuk diimport",3500);setTimeout(maybeTour,1200)},150)}
 let pdfjsP=null;
 function loadPdfjs(){if(!pdfjsP)pdfjsP=import("./lib/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";return m});return pdfjsP}
@@ -1634,7 +1635,7 @@ function renderSettings(){
   <button class="btn blk" style="margin-top:10px" onclick="openPack()">📦 Kongsi pakej kumpulan (itinerari, lokasi, apps)</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v4.4 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v4.5 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
