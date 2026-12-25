@@ -371,7 +371,7 @@ body.light .doa .rm{color:#8a6d12}
     <button class="tile" onclick="openPack()"><span class="ic">📦</span>Pakej Kumpulan</button>
     <button class="tile" onclick="go('tetapan')"><span class="ic">⚙️</span>Tetapan</button>
   </div>
-  <div class="ftr">Umrah Kami v4.3 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
+  <div class="ftr">Umrah Kami v4.4 · Fasa 1 (offline)<br>Semoga Allah permudahkan</div>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
@@ -550,7 +550,7 @@ const APPS_DEF=[
 {id:"nusuk",n:"Nusuk",ic:"🕋",c:"#0f766e",pkg:"com.moh.nusukapp"},
 {id:"gmaps",n:"Google Maps",ic:"🗺️",c:"#1a73e8",pkg:"com.google.android.apps.maps"},
 {id:"wa",n:"WhatsApp",ic:"💬",c:"#25d366",pkg:"com.whatsapp"},
-{id:"wise",n:"Wise",ic:"💳",c:"#2f5711",pkg:"com.transferwise.android"},
+{id:"wise",n:"Wise",ic:"W",c:"#9fe870",fg:"#163300",pkg:"com.transferwise.android"},
 {id:"careem",n:"Careem",ic:"🚕",c:"#16a34a",pkg:"com.careem.acma"},
 {id:"uber",n:"Uber",ic:"🚗",c:"#111111",pkg:"com.ubercab"},
 {id:"translate",n:"Translate",ic:"🔤",c:"#4285f4",pkg:"com.google.android.apps.translate"},
@@ -565,6 +565,7 @@ const LS="umrahkami_v1";
 const DEF={settings:{name:"",gender:"L",partnerName:"",partnerPhone:"",partnerRel:"",partnerWhere:"sini",mutawwifName:"",mutawwifPhone:"",leaderPhone:"",agency:"",medical:"",fontAr:30,theme:"dark"},check:{},custom:{},steps:{},places:[],mode:"tawaf",counters:{tawaf:{n:0,log:[]},saie:{n:0,log:[]}},itin:{title:"",days:[]},khatam:null,khatamJ:null,khatamId:"",waris:[],apps:APPS_DEF,contacts:[{n:"Kecemasan Saudi (bersepadu)",p:"911"},{n:"Ambulans (Saudi)",p:"997"},{n:"Polis (Saudi)",p:"999"}]};
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a}
 let S;try{S=merge(structuredClone(DEF),JSON.parse(localStorage.getItem(LS)||"{}"))}catch(e){S=structuredClone(DEF)}
+(S.apps||[]).forEach(a=>{if(a.id==="wise"&&a.ic==="💳"){a.ic="W";a.c="#9fe870";a.fg="#163300"}});
 /* Huruf besar pada awal setiap perkataan untuk nama khas (bin/binti/bt/al- kekal kecil) */
 const TC_LOW=new Set(["bin","binti","bt","bte","b.","al","el","van","de"]);
 function tc(v){return String(v??"").replace(/\s+/g," ").trim().split(" ").map((w,i)=>{if(!w)return w;const lw=w.toLowerCase();if(i>0&&TC_LOW.has(lw))return lw;if(/^al-/i.test(w)&&i>0)return "al-"+tc(w.slice(3));return w.charAt(0).toLocaleUpperCase("ms")+w.slice(1)}).join(" ")}
@@ -923,7 +924,7 @@ async function quickMsg(i){let tx=QMSG[i];const loc=$("#qLoc").checked;if(loc)tx
 
 /* ===================== APPS ===================== */
 let appsEdit=false;
-function appTile(a,i,edit){return `<button class="app" onclick="${edit?"":`launchApp('${a.id}')`}"><span class="ai" style="background:${esc(a.c||"#334155")}">${esc(a.ic||"📱")}</span>${esc(a.n)}${edit?`<span class="del" onclick="event.stopPropagation();delApp('${a.id}')">✕</span>`:""}</button>`}
+function appTile(a,i,edit){return `<button class="app" onclick="${edit?"":`launchApp('${a.id}')`}"><span class="ai" style="background:${esc(a.c||"#334155")}${a.fg?`;color:${esc(a.fg)};font-weight:900;font-family:system-ui,sans-serif`:""}">${esc(a.ic||"📱")}</span>${esc(a.n)}${edit?`<span class="del" onclick="event.stopPropagation();delApp('${a.id}')">✕</span>`:""}</button>`}
 function launchApp(id){
   const a=S.apps.find(x=>x.id===id);if(!a)return;
   if(a.url){window.open(a.url,"_blank");return}
@@ -1633,7 +1634,7 @@ function renderSettings(){
   <button class="btn blk" style="margin-top:10px" onclick="openPack()">📦 Kongsi pakej kumpulan (itinerari, lokasi, apps)</button>
   ${isStandalone()?`<div class="mut" style="margin-top:8px">✅ App sudah dipasang di telefon ini.</div>`:`<button class="btn pri blk" style="margin-top:8px" onclick="openInstall()">📲 Pasang sebagai app di telefon</button>`}</div>
   <div class="card"><h3>Data</h3><div class="mut">Semua data disimpan dalam telefon ini sahaja.</div><div class="btns" style="margin-top:10px"><button class="btn sm" onclick="exportData()">⬇️ Sandaran</button><button class="btn sm" onclick="importData()">⬆️ Pulihkan</button></div><button class="btn red sm blk" style="margin-top:8px" onclick="wipeAll()">🗑️ Padam semua data</button></div>
-  <div class="ftr">Umrah Kami v4.3 · Fasa 1</div>`;
+  <div class="ftr">Umrah Kami v4.4 · Fasa 1</div>`;
 }
 /* ===================== SHARE & INSTALL ===================== */
 const APP_URL="https://fadhilmarzuki.github.io/umrah-kami/";
